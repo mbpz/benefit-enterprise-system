@@ -1,0 +1,36 @@
+import { defineStore } from 'pinia'
+import { ref } from 'vue'
+
+export const useUserStore = defineStore('user', () => {
+  // 状态
+  const token = ref(localStorage.getItem('admin_token') || '')
+  const userInfo = ref(JSON.parse(localStorage.getItem('admin_user') || '{}'))
+
+  // 方法：设置token
+  const setToken = (newToken) => {
+    token.value = newToken
+    localStorage.setItem('admin_token', newToken)
+  }
+
+  // 方法：设置用户信息
+  const setUserInfo = (info) => {
+    userInfo.value = info
+    localStorage.setItem('admin_user', JSON.stringify(info))
+  }
+
+  // 方法：退出登录
+  const logout = () => {
+    token.value = ''
+    userInfo.value = {}
+    localStorage.removeItem('admin_token')
+    localStorage.removeItem('admin_user')
+  }
+
+  return {
+    token,
+    userInfo,
+    setToken,
+    setUserInfo,
+    logout
+  }
+})
