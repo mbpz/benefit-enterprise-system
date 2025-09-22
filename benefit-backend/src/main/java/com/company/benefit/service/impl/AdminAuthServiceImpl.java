@@ -5,7 +5,7 @@ import com.company.benefit.model.AdminUser;
 import com.company.benefit.model.LoginResult;
 import com.company.benefit.repository.AdminUserRepository;
 import com.company.benefit.service.AdminAuthService;
-import com.company.benefit.util.JwtUtil;
+import com.company.benefit.utils.JwtUtil;
 import com.company.benefit.util.RedisUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;

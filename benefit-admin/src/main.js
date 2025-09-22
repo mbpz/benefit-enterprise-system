@@ -7,7 +7,7 @@ import zhCn from 'element-plus/dist/locale/zh-cn.mjs'
 import App from './App.vue'
 import router from './router'
 import { setupAxios } from './utils/axios'
-import '@/styles/index.scss'
+import './styles/index.scss'
 
 // 创建应用
 const app = createApp(App)

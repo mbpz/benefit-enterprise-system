@@ -1,4 +1,4 @@
-package com.company.benefit.util;
+package com.company.benefit.utils;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;

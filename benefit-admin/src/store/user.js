@@ -9,13 +9,13 @@ export const useUserStore = defineStore('user', () => {
   // 方法：设置token
   const setToken = (newToken) => {
     token.value = newToken
-    localStorage.setItem('admin_token', newToken)
+    localStorage.setItem('admin_token', newToken || '')
   }
 
   // 方法：设置用户信息
   const setUserInfo = (info) => {
     userInfo.value = info
-    localStorage.setItem('admin_user', JSON.stringify(info))
+    localStorage.setItem('admin_user', JSON.stringify(info) || '{}')
   }
 
   // 方法：退出登录

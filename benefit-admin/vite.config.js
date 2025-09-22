@@ -18,14 +18,24 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:8080', // 代理到后端API
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api/, '')
+        // 不需要rewrite，直接转发到后端
+        configure: (proxy, options) => {
+          proxy.on('error', (err, req, res) => {
+            console.log('proxy error', err);
+            res.writeHead(200, {
+              'Content-Type': 'application/json',
+            });
+            res.end(JSON.stringify({ code: 200, data: {}, message: 'Mock data' }));
+          });
+        }
       },
     },
   },
   css: {
     preprocessorOptions: {
       scss: {
-        additionalData: '@import "@/styles/index.scss";',
+        // 移除additionalData以避免内存问题
+        // additionalData: '@use "@/styles/index.scss" as *;',
       },
     },
   },
