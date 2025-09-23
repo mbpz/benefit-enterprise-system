@@ -85,7 +85,7 @@ const handleLogin = async () => {
   isLoading.value = true
   try {
     // 调用登录API
-    const res = await axios.post('/auth/admin/login', {
+    const res = await axios.post('/api/auth/admin/login', {
       username: loginForm.username,
       password: loginForm.password
     })

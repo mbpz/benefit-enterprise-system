@@ -1,87 +1,91 @@
 import request from '@/utils/axios'
 
-// 获取商品列表
+// 获取商品列表（改为POST）
 export function getProductList(params) {
   return request({
-    url: '/api/products',
-    method: 'get',
-    params
+    url: '/api/products/list',
+    method: 'post',
+    data: params
   })
 }
 
-// 获取商品详情
+// 获取商品详情（改为POST）
 export function getProductDetail(id) {
   return request({
-    url: `/api/products/${id}`,
-    method: 'get'
+    url: '/api/products/detail',
+    method: 'post',
+    data: { id }
   })
 }
 
 // 创建商品
 export function createProduct(data) {
   return request({
-    url: '/api/products',
+    url: '/api/products/create',
     method: 'post',
     data
   })
 }
 
-// 更新商品
+// 更新商品（改为POST）
 export function updateProduct(id, data) {
+  data.id = id
   return request({
-    url: `/api/products/${id}`,
-    method: 'put',
+    url: '/api/products/update',
+    method: 'post',
     data
   })
 }
 
-// 上下架商品
+// 上下架商品（改为POST）
 export function updateProductStatus(id, status) {
   return request({
-    url: `/api/products/${id}/status`,
-    method: 'patch',
-    params: { status }
+    url: '/api/products/toggle-status',
+    method: 'post',
+    data: { id, status }
   })
 }
 
-// 删除商品
+// 删除商品（改为POST）
 export function deleteProduct(id) {
   return request({
-    url: `/api/products/${id}`,
-    method: 'delete'
+    url: '/api/products/delete',
+    method: 'post',
+    data: { id }
   })
 }
 
-// 批量更新商品状态
+// 批量更新商品状态（改为POST）
 export function batchUpdateProductStatus(ids, status) {
   return request({
     url: '/api/products/batch-status',
-    method: 'patch',
+    method: 'post',
     data: { ids, status }
   })
 }
 
-// 获取商品关联的项目
+// 获取商品关联的项目（改为POST）
 export function getProjectsForProduct(productId) {
   return request({
-    url: `/api/products/${productId}/projects`,
-    method: 'get'
+    url: '/api/products/projects',
+    method: 'post',
+    data: { productId }
   })
 }
 
 // 关联商品到项目
 export function linkProductToProjects(productId, projectIds) {
   return request({
-    url: `/api/products/${productId}/projects`,
+    url: '/api/products/link-projects',
     method: 'post',
-    data: { projectIds }
+    data: { productId, projectIds }
   })
 }
 
-// 获取分类树（从product.js导入到其他文件使用）
+// 获取分类树（改为POST）
 export function getCategoryTree() {
   return request({
     url: '/api/categories/tree',
-    method: 'get'
+    method: 'post'
   })
 }

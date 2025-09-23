@@ -4,14 +4,14 @@ import request from '@/utils/axios'
 export function getCategoryTree() {
   return request({
     url: '/api/categories/tree',
-    method: 'get'
+    method: 'post'
   })
 }
 
 // 创建分类
 export function createCategory(data) {
   return request({
-    url: '/api/categories',
+    url: '/api/categories/create',
     method: 'post',
     data
   })
@@ -20,17 +20,18 @@ export function createCategory(data) {
 // 更新分类
 export function updateCategory(id, data) {
   return request({
-    url: `/api/categories/${id}`,
-    method: 'put',
-    data
+    url: '/api/categories/update',
+    method: 'post',
+    data: { id, ...data }
   })
 }
 
 // 删除分类
 export function deleteCategory(id) {
   return request({
-    url: `/api/categories/${id}`,
-    method: 'delete'
+    url: '/api/categories/delete',
+    method: 'post',
+    data: { id }
   })
 }
 
@@ -38,16 +39,16 @@ export function deleteCategory(id) {
 export function getAvailableProducts(params) {
   return request({
     url: '/api/products/available',
-    method: 'get',
-    params
+    method: 'post',
+    data: params
   })
 }
 
 // 关联商品到分类
 export function linkProductsToCategory(categoryId, productIds) {
   return request({
-    url: `/api/categories/${categoryId}/products`,
+    url: '/api/categories/link-products',
     method: 'post',
-    data: { productIds }
+    data: { categoryId, productIds }
   })
 }

@@ -21,20 +21,18 @@ public class CartController {
     /**
      * 获取购物车列表
      */
-    @GetMapping
-    public ApiResponse<List<CartItem>> getCartList(@RequestHeader("Authorization") String token) {
-        String openid = extractOpenidFromToken(token);
+    @PostMapping("/list")
+    public ApiResponse<List<CartItem>> getCartList(@RequestBody CartListRequest request) {
+        String openid = extractOpenidFromToken(request.getToken());
         return ApiResponse.success(cartService.getCartList(openid));
     }
 
     /**
      * 添加商品到购物车
      */
-    @PostMapping
-    public ApiResponse<Void> addToCart(
-            @RequestBody CartItemRequest request,
-            @RequestHeader("Authorization") String token) {
-        String openid = extractOpenidFromToken(token);
+    @PostMapping("/add")
+    public ApiResponse<Void> addToCart(@RequestBody CartItemRequest request) {
+        String openid = extractOpenidFromToken(request.getToken());
         cartService.addToCart(openid, request.getProductId(), request.getQuantity());
         return ApiResponse.success();
     }
@@ -42,34 +40,29 @@ public class CartController {
     /**
      * 更新购物车商品数量
      */
-    @PutMapping("/{productId}")
-    public ApiResponse<Void> updateQuantity(
-            @PathVariable Long productId,
-            @RequestBody UpdateQuantityRequest request,
-            @RequestHeader("Authorization") String token) {
-        String openid = extractOpenidFromToken(token);
-        cartService.updateQuantity(openid, productId, request.getQuantity());
+    @PostMapping("/update-quantity")
+    public ApiResponse<Void> updateQuantity(@RequestBody UpdateQuantityRequest request) {
+        String openid = extractOpenidFromToken(request.getToken());
+        cartService.updateQuantity(openid, request.getProductId(), request.getQuantity());
         return ApiResponse.success();
     }
 
     /**
      * 从购物车移除商品
      */
-    @DeleteMapping("/{productId}")
-    public ApiResponse<Void> removeFromCart(
-            @PathVariable Long productId,
-            @RequestHeader("Authorization") String token) {
-        String openid = extractOpenidFromToken(token);
-        cartService.removeFromCart(openid, productId);
+    @PostMapping("/remove")
+    public ApiResponse<Void> removeFromCart(@RequestBody RemoveItemRequest request) {
+        String openid = extractOpenidFromToken(request.getToken());
+        cartService.removeFromCart(openid, request.getProductId());
         return ApiResponse.success();
     }
 
     /**
      * 清空购物车
      */
-    @DeleteMapping("/clear")
-    public ApiResponse<Void> clearCart(@RequestHeader("Authorization") String token) {
-        String openid = extractOpenidFromToken(token);
+    @PostMapping("/clear")
+    public ApiResponse<Void> clearCart(@RequestBody ClearCartRequest request) {
+        String openid = extractOpenidFromToken(request.getToken());
         cartService.clearCart(openid);
         return ApiResponse.success();
     }
@@ -81,25 +74,55 @@ public class CartController {
         // 实际实现需要解析JWT token获取openid
         return "test_openid";
     }
-}
 
-/**
- * 购物车请求对象
- */
-class CartItemRequest {
-    private Long productId;
-    private Integer quantity;
-    
-    // getter and setter
-    public Long getProductId() { return productId; }
-    public void setProductId(Long productId) { this.productId = productId; }
-    public Integer getQuantity() { return quantity; }
-    public void setQuantity(Integer quantity) { this.quantity = quantity; }
-}
+    // 请求对象类
+    public static class CartListRequest {
+        private String token;
+        
+        public String getToken() { return token; }
+        public void setToken(String token) { this.token = token; }
+    }
 
-class UpdateQuantityRequest {
-    private Integer quantity;
-    
-    public Integer getQuantity() { return quantity; }
-    public void setQuantity(Integer quantity) { this.quantity = quantity; }
+    public static class CartItemRequest {
+        private String token;
+        private Long productId;
+        private Integer quantity;
+        
+        public String getToken() { return token; }
+        public void setToken(String token) { this.token = token; }
+        public Long getProductId() { return productId; }
+        public void setProductId(Long productId) { this.productId = productId; }
+        public Integer getQuantity() { return quantity; }
+        public void setQuantity(Integer quantity) { this.quantity = quantity; }
+    }
+
+    public static class UpdateQuantityRequest {
+        private String token;
+        private Long productId;
+        private Integer quantity;
+        
+        public String getToken() { return token; }
+        public void setToken(String token) { this.token = token; }
+        public Long getProductId() { return productId; }
+        public void setProductId(Long productId) { this.productId = productId; }
+        public Integer getQuantity() { return quantity; }
+        public void setQuantity(Integer quantity) { this.quantity = quantity; }
+    }
+
+    public static class RemoveItemRequest {
+        private String token;
+        private Long productId;
+        
+        public String getToken() { return token; }
+        public void setToken(String token) { this.token = token; }
+        public Long getProductId() { return productId; }
+        public void setProductId(Long productId) { this.productId = productId; }
+    }
+
+    public static class ClearCartRequest {
+        private String token;
+        
+        public String getToken() { return token; }
+        public void setToken(String token) { this.token = token; }
+    }
 }

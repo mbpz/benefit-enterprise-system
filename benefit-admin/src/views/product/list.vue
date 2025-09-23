@@ -321,7 +321,62 @@ const submitLinkProjects = async () => {
   }
 }
 
-// 其他方法...
+// 处理表格选择变化
+const handleSelectionChange = (selection) => {
+  multipleSelection.value = selection
+}
+
+// 处理分页大小变化
+const handleSizeChange = (val) => {
+  pagination.pageSize = val
+  pagination.currentPage = 1
+  fetchProducts()
+}
+
+// 处理当前页变化
+const handleCurrentChange = (val) => {
+  pagination.currentPage = val
+  fetchProducts()
+}
+
+// 重置搜索
+const resetSearch = () => {
+  searchForm.name = ''
+  searchForm.code = ''
+  searchForm.categoryId = []
+  searchForm.status = ''
+  pagination.currentPage = 1
+  fetchProducts()
+}
+
+// 批量导入
+const handleImport = () => {
+  ElMessage.info('批量导入功能开发中...')
+}
+
+// 导出数据
+const handleExport = () => {
+  ElMessage.info('导出数据功能开发中...')
+}
+
+// 删除商品
+const handleDelete = async (product) => {
+  try {
+    await ElMessageBox.confirm('确定要删除这个商品吗？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
+    
+    await deleteProduct(product.id)
+    ElMessage.success('删除成功！')
+    fetchProducts()
+  } catch (error) {
+    if (error !== 'cancel') {
+      ElMessage.error('删除失败：' + error.message)
+    }
+  }
+}
 
 onMounted(async () => {
   await fetchCategoryTree()

@@ -121,7 +121,8 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
         }
         
         // 缓存不存在，从数据库查询并构建树形结构
-        List<ProductCategory> allCategories = categoryRepository.selectCategoryTree();
+        List<ProductCategory> allCategories = categoryRepository.selectList(new QueryWrapper<ProductCategory>()
+                .orderByAsc("sort_order", "id"));
         categoryTree = buildCategoryTree(allCategories, 0L);
         
         // 缓存结果

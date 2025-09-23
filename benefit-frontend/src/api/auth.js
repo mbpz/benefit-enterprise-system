@@ -31,6 +31,9 @@ export function getWechatAuthUrl(data) {
 export function getUserInfo() {
   return request({
     url: '/api/user/info',
-    method: 'get'
+    method: 'post',
+    data: {
+      token: localStorage.getItem('token')
+    }
   })
 }

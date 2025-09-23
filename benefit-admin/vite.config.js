@@ -18,7 +18,7 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:8080', // 代理到后端API
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api/, '/api'), // 保持/api路径
+        rewrite: (path) => path, // 保持原路径，因为后端已经有/api路径
         configure: (proxy, options) => {
           proxy.on('error', (err, req, res) => {
             console.log('proxy error', err);

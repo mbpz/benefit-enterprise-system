@@ -114,7 +114,7 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import axios from '@/utils/axios'
+import { getProjectList, updateProjectStatus } from '@/api/project'
 
 // 搜索表单
 const searchForm = reactive({
@@ -143,7 +143,7 @@ const fetchProjects = async () => {
       projectName: searchForm.name,
       status: searchForm.status
     }
-    const res = await axios.get('/projects', { params })
+    const res = await getProjectList(params)
     projectList.value = res.data.records
     pagination.total = res.data.total
   } catch (error) {
@@ -159,7 +159,7 @@ const toggleStatus = async (project) => {
   const actionText = newStatus === 1 ? '上线' : '下线'
   
   try {
-    await axios.patch(`/projects/${project.id}/status`, { status: newStatus })
+    await updateProjectStatus(project.id, newStatus)
     project.status = newStatus
     ElMessage.success(`${actionText}成功！`)
   } catch (error) {

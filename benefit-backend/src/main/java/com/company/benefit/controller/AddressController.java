@@ -19,68 +19,117 @@ public class AddressController {
     private final UserAddressService addressService;
 
     /**
-     * 获取地址列表
+     * 获取地址列表（改为POST）
      */
-    @GetMapping
-    public ApiResponse<List<UserAddress>> getAddressList(@RequestHeader("Authorization") String token) {
-        String openid = extractOpenidFromToken(token);
+    @PostMapping("/list")
+    public ApiResponse<List<UserAddress>> getAddressList(@RequestBody AddressListRequest request) {
+        String openid = extractOpenidFromToken(request.getToken());
         return ApiResponse.success(addressService.getAddressList(openid));
     }
 
     /**
-     * 获取默认地址
+     * 获取默认地址（改为POST）
      */
-    @GetMapping("/default")
-    public ApiResponse<UserAddress> getDefaultAddress(@RequestHeader("Authorization") String token) {
-        String openid = extractOpenidFromToken(token);
+    @PostMapping("/default")
+    public ApiResponse<UserAddress> getDefaultAddress(@RequestBody AddressDefaultRequest request) {
+        String openid = extractOpenidFromToken(request.getToken());
         return ApiResponse.success(addressService.getDefaultAddress(openid));
     }
 
     /**
      * 添加地址
      */
-    @PostMapping
-    public ApiResponse<UserAddress> addAddress(
-            @RequestBody UserAddress address,
-            @RequestHeader("Authorization") String token) {
-        String openid = extractOpenidFromToken(token);
-        return ApiResponse.success(addressService.addAddress(openid, address));
+    @PostMapping("/add")
+    public ApiResponse<UserAddress> addAddress(@RequestBody AddressAddRequest request) {
+        String openid = extractOpenidFromToken(request.getToken());
+        return ApiResponse.success(addressService.addAddress(openid, request.getAddress()));
     }
 
     /**
-     * 更新地址
+     * 更新地址（改为POST）
      */
-    @PutMapping("/{id}")
-    public ApiResponse<UserAddress> updateAddress(
-            @PathVariable Long id,
-            @RequestBody UserAddress address,
-            @RequestHeader("Authorization") String token) {
-        String openid = extractOpenidFromToken(token);
-        return ApiResponse.success(addressService.updateAddress(openid, id, address));
+    @PostMapping("/update")
+    public ApiResponse<UserAddress> updateAddress(@RequestBody AddressUpdateRequest request) {
+        String openid = extractOpenidFromToken(request.getToken());
+        return ApiResponse.success(addressService.updateAddress(openid, request.getId(), request.getAddress()));
     }
 
     /**
-     * 删除地址
+     * 删除地址（改为POST）
      */
-    @DeleteMapping("/{id}")
-    public ApiResponse<Void> deleteAddress(
-            @PathVariable Long id,
-            @RequestHeader("Authorization") String token) {
-        String openid = extractOpenidFromToken(token);
-        addressService.deleteAddress(openid, id);
+    @PostMapping("/delete")
+    public ApiResponse<Void> deleteAddress(@RequestBody AddressDeleteRequest request) {
+        String openid = extractOpenidFromToken(request.getToken());
+        addressService.deleteAddress(openid, request.getId());
         return ApiResponse.success();
     }
 
     /**
-     * 设置默认地址
+     * 设置默认地址（改为POST）
      */
-    @PatchMapping("/{id}/default")
-    public ApiResponse<Void> setDefaultAddress(
-            @PathVariable Long id,
-            @RequestHeader("Authorization") String token) {
-        String openid = extractOpenidFromToken(token);
-        addressService.setDefaultAddress(openid, id);
+    @PostMapping("/set-default")
+    public ApiResponse<Void> setDefaultAddress(@RequestBody AddressSetDefaultRequest request) {
+        String openid = extractOpenidFromToken(request.getToken());
+        addressService.setDefaultAddress(openid, request.getId());
         return ApiResponse.success();
+    }
+
+    // 请求对象类
+    public static class AddressListRequest {
+        private String token;
+        
+        public String getToken() { return token; }
+        public void setToken(String token) { this.token = token; }
+    }
+
+    public static class AddressDefaultRequest {
+        private String token;
+        
+        public String getToken() { return token; }
+        public void setToken(String token) { this.token = token; }
+    }
+
+    public static class AddressAddRequest {
+        private String token;
+        private UserAddress address;
+        
+        public String getToken() { return token; }
+        public void setToken(String token) { this.token = token; }
+        public UserAddress getAddress() { return address; }
+        public void setAddress(UserAddress address) { this.address = address; }
+    }
+
+    public static class AddressUpdateRequest {
+        private String token;
+        private Long id;
+        private UserAddress address;
+        
+        public String getToken() { return token; }
+        public void setToken(String token) { this.token = token; }
+        public Long getId() { return id; }
+        public void setId(Long id) { this.id = id; }
+        public UserAddress getAddress() { return address; }
+        public void setAddress(UserAddress address) { this.address = address; }
+    }
+
+    public static class AddressDeleteRequest {
+        private String token;
+        private Long id;
+        
+        public String getToken() { return token; }
+        public void setToken(String token) { this.token = token; }
+        public Long getId() { return id; }
+        public void setId(Long id) { this.id = id; }
+    }
+
+    public static class AddressSetDefaultRequest {
+        private String token;
+        private Long id;
+        
+        public String getToken() { return token; }
+        public void setToken(String token) { this.token = token; }
+        public Long getId() { return id; }
+        public void setId(Long id) { this.id = id; }
     }
 
     /**

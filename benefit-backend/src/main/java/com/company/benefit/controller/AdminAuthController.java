@@ -40,16 +40,24 @@ public class AdminAuthController {
     }
 
     /**
-     * 获取管理员信息
+     * 获取管理员信息（改为POST）
      */
-    @GetMapping("/info")
-    public ApiResponse<AdminUser> getInfo(@RequestHeader("Authorization") String token) {
-        String authToken = token.replace("Bearer ", "");
+    @PostMapping("/info")
+    public ApiResponse<AdminUser> getInfo(@RequestBody AdminInfoRequest request) {
+        String authToken = request.getToken().replace("Bearer ", "");
         AdminUser user = adminAuthService.validateToken(authToken);
         if (user == null) {
             return ApiResponse.error("登录已过期");
         }
         return ApiResponse.success(user);
+    }
+
+    // 请求对象类
+    public static class AdminInfoRequest {
+        private String token;
+        
+        public String getToken() { return token; }
+        public void setToken(String token) { this.token = token; }
     }
 
     /**

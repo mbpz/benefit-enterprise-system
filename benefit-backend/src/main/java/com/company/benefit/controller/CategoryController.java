@@ -19,7 +19,7 @@ public class CategoryController {
     /**
      * 获取分类列表
      */
-    @GetMapping
+    @PostMapping("/list")
     public ApiResponse<List<ProductCategory>> getCategoryList() {
         try {
             List<ProductCategory> categories = categoryService.getCategoryList();
@@ -32,7 +32,7 @@ public class CategoryController {
     /**
      * 获取分类树
      */
-    @GetMapping("/tree")
+    @PostMapping("/tree")
     public ApiResponse<List<ProductCategory>> getCategoryTree() {
         try {
             List<ProductCategory> categoryTree = categoryService.getCategoryTree();
@@ -45,10 +45,10 @@ public class CategoryController {
     /**
      * 获取分类详情
      */
-    @GetMapping("/{id}")
-    public ApiResponse<ProductCategory> getCategoryDetail(@PathVariable Long id) {
+    @PostMapping("/detail")
+    public ApiResponse<ProductCategory> getCategoryDetail(@RequestBody CategoryDetailRequest request) {
         try {
-            ProductCategory category = categoryService.getCategoryById(id);
+            ProductCategory category = categoryService.getCategoryById(request.getId());
             if (category != null) {
                 return ApiResponse.success(category);
             } else {
@@ -57,5 +57,13 @@ public class CategoryController {
         } catch (Exception e) {
             return ApiResponse.error("获取分类详情失败: " + e.getMessage());
         }
+    }
+
+    // 请求对象类
+    public static class CategoryDetailRequest {
+        private Long id;
+        
+        public Long getId() { return id; }
+        public void setId(Long id) { this.id = id; }
     }
 }

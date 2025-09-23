@@ -329,7 +329,12 @@ const treeProps = {
 
 // 获取分类树
 const fetchCategoryTree = async () => {
-  // 实现...
+  try {
+    const res = await getCategoryTree()
+    categoryTree.value = res.data || []
+  } catch (error) {
+    ElMessage.error('获取分类树失败：' + error.message)
+  }
 }
 
 // 节点点击
@@ -340,7 +345,106 @@ const handleNodeClick = (data) => {
 
 // 获取可用商品
 const fetchAvailableProducts = async () => {
-  // 实现...
+  try {
+    const res = await getAvailableProducts(currentCategory.value.id)
+    availableProducts.value = res.data || []
+  } catch (error) {
+    ElMessage.error('获取可用商品失败：' + error.message)
+  }
+}
+
+// 获取分类商品
+const fetchCategoryProducts = async () => {
+  if (!currentCategory.value.id) return
+  
+  productsLoading.value = true
+  try {
+    const res = await getAvailableProducts(currentCategory.value.id)
+    categoryProducts.value = res.data || []
+  } catch (error) {
+    ElMessage.error('获取分类商品失败：' + error.message)
+  } finally {
+    productsLoading.value = false
+  }
+}
+
+// 显示添加对话框
+const showAddDialog = () => {
+  isEditDialog.value = false
+  categoryForm.id = ''
+  categoryForm.categoryName = ''
+  categoryForm.parentId = currentCategory.value.id || '0'
+  categoryForm.sortOrder = 0
+  dialogVisible.value = true
+}
+
+// 显示编辑对话框
+const showEditDialog = (category) => {
+  isEditDialog.value = true
+  categoryForm.id = category.id
+  categoryForm.categoryName = category.categoryName
+  categoryForm.parentId = category.parentId
+  categoryForm.sortOrder = category.sortOrder
+  dialogVisible.value = true
+}
+
+// 保存分类
+const saveCategory = async () => {
+  try {
+    if (isEditDialog.value) {
+      await updateCategory(categoryForm)
+      ElMessage.success('分类更新成功！')
+    } else {
+      await createCategory(categoryForm)
+      ElMessage.success('分类创建成功！')
+    }
+    dialogVisible.value = false
+    fetchCategoryTree()
+  } catch (error) {
+    ElMessage.error('保存失败：' + error.message)
+  }
+}
+
+// 删除分类
+const handleDelete = async (category) => {
+  try {
+    await ElMessageBox.confirm('确定要删除这个分类吗？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
+    
+    await deleteCategory(category.id)
+    ElMessage.success('删除成功！')
+    fetchCategoryTree()
+  } catch (error) {
+    if (error !== 'cancel') {
+      ElMessage.error('删除失败：' + error.message)
+    }
+  }
+}
+
+// 批量删除
+const multipleSelection = ref([])
+const handleBatchDelete = async () => {
+  try {
+    await ElMessageBox.confirm(`确定要删除选中的 ${multipleSelection.value.length} 个分类吗？`, '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
+    
+    for (const category of multipleSelection.value) {
+      await deleteCategory(category.id)
+    }
+    
+    ElMessage.success('批量删除成功！')
+    fetchCategoryTree()
+  } catch (error) {
+    if (error !== 'cancel') {
+      ElMessage.error('批量删除失败：' + error.message)
+    }
+  }
 }
 
 // 关联商品

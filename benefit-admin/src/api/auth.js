@@ -13,6 +13,9 @@ export function adminLogin(data) {
 export function getAdminInfo() {
   return request({
     url: '/api/auth/admin/info',
-    method: 'get'
+    method: 'post',
+    data: {
+      token: localStorage.getItem('token')
+    }
   })
 }

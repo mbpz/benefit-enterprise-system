@@ -21,7 +21,7 @@ public class ProductController {
     /**
      * 创建商品
      */
-    @PostMapping
+    @PostMapping("/create")
     public ApiResponse<Product> createProduct(@RequestBody Product product) {
         return ApiResponse.success(productService.createProduct(product));
     }
@@ -29,42 +29,66 @@ public class ProductController {
     /**
      * 更新商品
      */
-    @PutMapping("/{id}")
-    public ApiResponse<Product> updateProduct(
-            @PathVariable Long id, 
-            @RequestBody Product product) {
-        return ApiResponse.success(productService.updateProduct(id, product));
+    @PostMapping("/update")
+    public ApiResponse<Product> updateProduct(@RequestBody Product product) {
+        return ApiResponse.success(productService.updateProduct(product.getId(), product));
     }
 
     /**
      * 商品上下架
      */
-    @PatchMapping("/{id}/status")
-    public ApiResponse<Void> toggleStatus(
-            @PathVariable Long id, 
-            @RequestParam Integer status) {
-        productService.toggleProductStatus(id, status);
+    @PostMapping("/toggle-status")
+    public ApiResponse<Void> toggleStatus(@RequestBody ProductStatusRequest request) {
+        productService.toggleProductStatus(request.getId(), request.getStatus());
         return ApiResponse.success();
     }
 
     /**
-     * 获取商品列表
+     * 获取商品列表（复杂查询改为POST）
      */
-    @GetMapping
-    public ApiResponse<List<Product>> getProductList(
-            @RequestParam(required = false) Long categoryId,
-            @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) Integer status) {
+    @PostMapping("/list")
+    public ApiResponse<List<Product>> getProductList(@RequestBody ProductQueryRequest request) {
         return ApiResponse.success(
-            productService.getProductList(categoryId, keyword, status)
+            productService.getProductList(request.getCategoryId(), request.getKeyword(), request.getStatus())
         );
     }
 
     /**
      * 获取商品详情
      */
-    @GetMapping("/{id}")
-    public ApiResponse<Product> getProductDetail(@PathVariable Long id) {
-        return ApiResponse.success(productService.getProductDetail(id));
+    @PostMapping("/detail")
+    public ApiResponse<Product> getProductDetail(@RequestBody ProductDetailRequest request) {
+        return ApiResponse.success(productService.getProductDetail(request.getId()));
+    }
+
+    // 请求对象类
+    public static class ProductStatusRequest {
+        private Long id;
+        private Integer status;
+        
+        public Long getId() { return id; }
+        public void setId(Long id) { this.id = id; }
+        public Integer getStatus() { return status; }
+        public void setStatus(Integer status) { this.status = status; }
+    }
+
+    public static class ProductQueryRequest {
+        private Long categoryId;
+        private String keyword;
+        private Integer status;
+        
+        public Long getCategoryId() { return categoryId; }
+        public void setCategoryId(Long categoryId) { this.categoryId = categoryId; }
+        public String getKeyword() { return keyword; }
+        public void setKeyword(String keyword) { this.keyword = keyword; }
+        public Integer getStatus() { return status; }
+        public void setStatus(Integer status) { this.status = status; }
+    }
+
+    public static class ProductDetailRequest {
+        private Long id;
+        
+        public Long getId() { return id; }
+        public void setId(Long id) { this.id = id; }
     }
 }

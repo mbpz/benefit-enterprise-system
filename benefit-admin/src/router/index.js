@@ -11,6 +11,10 @@ const routes = [
     meta: { requireAuth: false }
   },
   {
+    path: '/auth/admin/login',
+    redirect: '/login'
+  },
+  {
     path: '/',
     component: () => import('@/components/Layout/index.vue'),
     redirect: '/dashboard',
