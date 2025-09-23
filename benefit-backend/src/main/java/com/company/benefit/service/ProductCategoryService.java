@@ -29,6 +29,11 @@ public interface ProductCategoryService {
     ProductCategory getCategoryById(Long id);
     
     /**
+     * 获取分类列表
+     */
+    List<ProductCategory> getCategoryList();
+    
+    /**
      * 获取分类树结构
      */
     List<ProductCategory> getCategoryTree();

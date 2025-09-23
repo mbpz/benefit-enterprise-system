@@ -63,6 +63,9 @@ import { useUserStore } from '@/store/user'
 import { useCartStore } from '@/store/cart'
 import { Dialog } from 'vant'
 
+// 默认图片
+const defaultImg = '/src/assets/product-default.png'
+
 const userStore = useUserStore()
 const cartStore = useCartStore()
 

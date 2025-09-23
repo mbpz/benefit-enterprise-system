@@ -77,7 +77,6 @@ const showSearch = ref(false)
 const productList = ref([])
 const categoryList = ref([])
 const loading = ref(false)
-const defaultImg = defaultImg
 const cartStore = useCartStore()
 
 onMounted(async () => {

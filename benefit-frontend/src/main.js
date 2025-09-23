@@ -1,7 +1,54 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import { createRouter, createWebHistory } from 'vue-router'
-import { Toast, Dialog, Loading, AddressList, AddressEdit } from 'vant'
+import { 
+  Toast, 
+  Dialog, 
+  Loading, 
+  AddressList, 
+  AddressEdit,
+  Button,
+  Card,
+  Tag,
+  Col,
+  Row,
+  Empty,
+  NavBar,
+  Tabbar,
+  TabbarItem,
+  Tabs,
+  Tab,
+  Search,
+  Swipe,
+  SwipeItem,
+  Grid,
+  GridItem,
+  Image as VanImage,
+  Stepper,
+  Checkbox,
+  CheckboxGroup,
+  Radio,
+  RadioGroup,
+  Field,
+  Cell,
+  CellGroup,
+  Form,
+  SubmitBar,
+  ActionSheet,
+  Popup,
+  Overlay,
+  Sticky,
+  List,
+  PullRefresh,
+  Divider,
+  Badge,
+  Icon,
+  NoticeBar,
+  Skeleton,
+  SkeletonImage,
+  SkeletonAvatar,
+  SkeletonParagraph
+} from 'vant'
 import 'vant/lib/index.css'
 
 // 导入根组件和路由配置
@@ -28,6 +75,47 @@ app.use(Dialog)
 app.use(Loading)
 app.use(AddressList)
 app.use(AddressEdit)
+app.use(Button)
+app.use(Card)
+app.use(Tag)
+app.use(Col)
+app.use(Row)
+app.use(Empty)
+app.use(NavBar)
+app.use(Tabbar)
+app.use(TabbarItem)
+app.use(Tabs)
+app.use(Tab)
+app.use(Search)
+app.use(Swipe)
+app.use(SwipeItem)
+app.use(Grid)
+app.use(GridItem)
+app.use(VanImage)
+app.use(Stepper)
+app.use(Checkbox)
+app.use(CheckboxGroup)
+app.use(Radio)
+app.use(RadioGroup)
+app.use(Field)
+app.use(Cell)
+app.use(CellGroup)
+app.use(Form)
+app.use(SubmitBar)
+app.use(ActionSheet)
+app.use(Popup)
+app.use(Overlay)
+app.use(Sticky)
+app.use(List)
+app.use(PullRefresh)
+app.use(Divider)
+app.use(Badge)
+app.use(Icon)
+app.use(NoticeBar)
+app.use(Skeleton)
+app.use(SkeletonImage)
+app.use(SkeletonAvatar)
+app.use(SkeletonParagraph)
 
 // 路由守卫：验证登录状态
 router.beforeEach((to, from, next) => {
@@ -47,4 +135,4 @@ router.beforeEach((to, from, next) => {
 
 // 挂载应用
 app.mount('#app')
-console.log('🎉 企业福利系统前端启动成功！')
+console.log('🎉 企业福利商城启动成功！')

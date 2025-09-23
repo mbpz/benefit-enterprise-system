@@ -26,7 +26,7 @@
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getAddressList } from '@/api/address'
-import { showLoading, hideLoading } from 'vant'
+import { Toast } from 'vant'
 
 const route = useRoute()
 const router = useRouter()
@@ -47,7 +47,7 @@ onMounted(async () => {
 
 // 获取地址列表
 const fetchAddressList = async () => {
-  showLoading('加载中...')
+  Toast.loading({ message: '加载中...', forbidClick: true })
   try {
     const res = await getAddressList()
     addressList.value = res.data.map(addr => ({
@@ -66,7 +66,7 @@ const fetchAddressList = async () => {
   } catch (error) {
     console.error('获取地址列表失败', error)
   } finally {
-    hideLoading()
+    Toast.clear()
   }
 }
 

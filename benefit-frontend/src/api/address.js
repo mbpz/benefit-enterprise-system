@@ -42,6 +42,14 @@ export function deleteAddress(id) {
   })
 }
 
+// 获取地址详情
+export function getAddressDetail(id) {
+  return request({
+    url: `/api/address/${id}`,
+    method: 'get'
+  })
+}
+
 // 设置默认地址
 export function setDefaultAddress(id) {
   return request({

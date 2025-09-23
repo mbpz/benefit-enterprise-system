@@ -9,6 +9,15 @@ export function login(code) {
   })
 }
 
+// 通过授权码登录
+export function loginByCode(code) {
+  return request({
+    url: '/api/auth/login',
+    method: 'post',
+    data: { code }
+  })
+}
+
 // 获取微信授权URL
 export function getWechatAuthUrl(data) {
   return request({

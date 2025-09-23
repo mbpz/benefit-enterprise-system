@@ -4,7 +4,7 @@ import { useUserStore } from '@/store/user'
 
 // 创建axios实例
 const service = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL: import.meta.env.VITE_API_URL || '',
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json'
@@ -56,5 +56,11 @@ service.interceptors.response.use(
     return Promise.reject(error)
   }
 )
+
+// 设置axios配置
+export function setupAxios() {
+  // 这里可以添加全局的axios配置
+  console.log('Axios setup completed')
+}
 
 export default service

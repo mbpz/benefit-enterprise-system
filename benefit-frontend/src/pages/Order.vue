@@ -91,7 +91,7 @@ import { useCartStore } from '@/store/cart'
 import { useUserStore } from '@/store/user'
 import { getDefaultAddress } from '@/api/address'
 import { createOrder } from '@/api/order'
-import { showToast, Dialog, showLoading, hideLoading } from 'vant'
+import { showToast, Dialog, Toast } from 'vant'
 import { initWechatConfig, wechatPay } from '@/utils/wechat'
 
 const route = useRoute()
@@ -104,7 +104,7 @@ const address = ref(null)
 const remark = ref('')
 const isSubmitting = ref(false)
 const selectedItems = ref([])
-const defaultImg = ref('/src/assets/product-default.png')
+const defaultImg = '/src/assets/product-default.png'
 
 onMounted(async () => {
   // 1. 获取默认地址
@@ -181,7 +181,7 @@ const onSubmit = async () => {
   }).then(async () => {
     try {
       isSubmitting.value = true
-      showLoading('提交中...')
+      Toast.loading({ message: '提交中...', forbidClick: true })
       
       // 3. 创建订单
       const orderData = {
@@ -202,13 +202,13 @@ const onSubmit = async () => {
       await handleWechatPay(orderNo, totalPrice.value)
       
       // 5. 支付成功，跳转到订单详情
-      hideLoading()
+      Toast.clear()
       showToast('支付成功')
       router.push(`/order/detail?orderNo=${orderNo}`)
       
     } catch (error) {
       console.error('创建订单失败', error)
-      hideLoading()
+      Toast.clear()
       showToast(error.message || '提交订单失败，请重试')
     } finally {
       isSubmitting.value = false

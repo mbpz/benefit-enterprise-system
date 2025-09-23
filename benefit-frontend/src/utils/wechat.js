@@ -58,6 +58,27 @@ export function wechatPay(paymentData) {
 }
 
 /**
+ * 获取微信用户信息
+ */
+export function getWechatUserInfo() {
+  return new Promise((resolve, reject) => {
+    if (!window.wx) {
+      reject(new Error('微信JS-SDK未加载'))
+      return
+    }
+    
+    // 这里需要配合微信小程序或公众号的授权流程
+    // 暂时返回模拟数据
+    resolve({
+      openid: 'mock-openid',
+      nickname: '微信用户',
+      avatar: 'https://via.placeholder.com/100x100',
+      phoneNumber: '138****8888'
+    })
+  })
+}
+
+/**
  * 获取微信用户手机号
  */
 export function getWechatPhoneNumber() {

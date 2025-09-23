@@ -91,6 +91,26 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
     }
 
     @Override
+    public List<ProductCategory> getCategoryList() {
+        String cacheKey = "category:list";
+        
+        // 先从缓存获取
+        List<ProductCategory> categories = redisUtil.get(cacheKey, List.class);
+        if (categories != null) {
+            return categories;
+        }
+        
+        // 缓存不存在，从数据库查询
+        categories = categoryRepository.selectList(new QueryWrapper<ProductCategory>()
+                .orderByAsc("sort_order", "id"));
+        
+        // 缓存结果
+        redisUtil.set(cacheKey, categories, 3600); // 缓存1小时
+        
+        return categories;
+    }
+
+    @Override
     public List<ProductCategory> getCategoryTree() {
         String cacheKey = "category:tree";
         
