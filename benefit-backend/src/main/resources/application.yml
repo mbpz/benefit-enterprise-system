@@ -9,6 +9,7 @@ spring:
   redis:
     host: localhost
     port: 6379
+    password: Welcome2023
 
 # JWT配置
 app:

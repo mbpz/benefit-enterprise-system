@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
  * 订单控制器
  */
 @RestController
-@RequestMapping("/order")
+@RequestMapping("/api/order")
 @RequiredArgsConstructor
 public class OrderController {
 

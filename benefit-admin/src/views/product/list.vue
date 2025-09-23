@@ -141,7 +141,7 @@
               type="text" 
               icon="el-icon-delete" 
               @click="handleDelete(scope.row)"
-              type="danger"
+              status="danger"
             >
               删除
             </el-button>

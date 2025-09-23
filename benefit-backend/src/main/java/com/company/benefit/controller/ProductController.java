@@ -12,7 +12,7 @@ import java.util.List;
  * 商品管理控制器
  */
 @RestController
-@RequestMapping("/products")
+@RequestMapping("/api/products")
 @RequiredArgsConstructor
 public class ProductController {
 

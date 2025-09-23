@@ -19,7 +19,7 @@ import java.util.Map;
  * 微信相关控制器
  */
 @RestController
-@RequestMapping("/wechat")
+@RequestMapping("/api/wechat")
 @RequiredArgsConstructor
 public class WechatController {
 

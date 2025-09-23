@@ -12,7 +12,7 @@ import java.util.List;
  * 购物车控制器
  */
 @RestController
-@RequestMapping("/cart")
+@RequestMapping("/api/cart")
 @RequiredArgsConstructor
 public class CartController {
 

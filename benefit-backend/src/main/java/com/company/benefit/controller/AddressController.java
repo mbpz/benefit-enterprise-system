@@ -12,7 +12,7 @@ import java.util.List;
  * 用户地址控制器
  */
 @RestController
-@RequestMapping("/address")
+@RequestMapping("/api/address")
 @RequiredArgsConstructor
 public class AddressController {
 

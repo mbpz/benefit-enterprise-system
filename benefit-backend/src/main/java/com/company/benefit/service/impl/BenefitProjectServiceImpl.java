@@ -73,17 +73,6 @@ public class BenefitProjectServiceImpl implements BenefitProjectService {
         return project;
     }
 
-    @Override
-    @Transactional
-    public void startProject(Long projectId) {
-        toggleProjectStatus(projectId, 1);
-    }
-
-    @Override
-    @Transactional
-    public void endProject(Long projectId) {
-        toggleProjectStatus(projectId, 2);
-    }
 
     @Transactional
     public void toggleProjectStatus(Long id, Integer status) {
@@ -192,6 +181,46 @@ public class BenefitProjectServiceImpl implements BenefitProjectService {
         QueryWrapper<BenefitProject> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("project_name", projectName);
         return benefitProjectRepository.selectOne(queryWrapper);
+    }
+
+    @Override
+    @Transactional
+    public void startProject(Long projectId) {
+        BenefitProject project = benefitProjectRepository.selectById(projectId);
+        if (project == null) {
+            throw new BusinessException("项目不存在");
+        }
+        
+        if (project.getStatus() == 1) {
+            throw new BusinessException("项目已经启动");
+        }
+        
+        project.setStatus(1);
+        project.setStartTime(LocalDateTime.now());
+        benefitProjectRepository.updateById(project);
+        
+        // 更新缓存
+        redisUtil.set("project:info:" + projectId, project, 3600);
+    }
+
+    @Override
+    @Transactional
+    public void endProject(Long projectId) {
+        BenefitProject project = benefitProjectRepository.selectById(projectId);
+        if (project == null) {
+            throw new BusinessException("项目不存在");
+        }
+        
+        if (project.getStatus() == 0) {
+            throw new BusinessException("项目已经结束");
+        }
+        
+        project.setStatus(0);
+        project.setEndTime(LocalDateTime.now());
+        benefitProjectRepository.updateById(project);
+        
+        // 更新缓存
+        redisUtil.set("project:info:" + projectId, project, 3600);
     }
 
 }
