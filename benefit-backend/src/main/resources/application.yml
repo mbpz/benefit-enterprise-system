@@ -5,7 +5,7 @@ spring:
   datasource:
     url: jdbc:mysql://localhost:3306/benefit_system?useUnicode=true&characterEncoding=utf8&useSSL=false
     username: root
-    password: password
+    password: Welcome2023
   redis:
     host: localhost
     port: 6379
@@ -13,7 +13,7 @@ spring:
 # JWT配置
 app:
   jwt:
-    secret: mySecretKey123456789012345678901234567890
+    secret: myVerySecureJWTSecretKeyForBenefitSystem2023WithEnoughLengthForHS512Algorithm123456789012345678901234567890
     expiration: 86400000  # 24小时，单位毫秒
 
 # 微信配置
@@ -23,3 +23,21 @@ wechat:
     secret: your-secret
     token: your-token
     aes-key: your-aes-key
+
+# 日志配置
+logging:
+  level:
+    root: INFO
+    com.company.benefit: DEBUG
+    org.springframework.security: DEBUG
+    com.baomidou.mybatisplus: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n"
+  file:
+    name: ./logs/benefit-backend.log
+  logback:
+    rollingpolicy:
+      max-file-size: 100MB
+      max-history: 30
+      total-size-cap: 3GB

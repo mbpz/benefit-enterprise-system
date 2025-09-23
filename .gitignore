@@ -5,3 +5,5 @@ benefit-admin/node_modules
 benefit-admin/package-lock.json
 benefit-frontend/package-lock.json
 benefit-frontend/package-lock.json
+benefit-backend/logs
+*.log

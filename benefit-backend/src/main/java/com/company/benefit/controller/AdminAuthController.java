@@ -6,6 +6,7 @@ import com.company.benefit.model.LoginResult;
 import com.company.benefit.service.AdminAuthService;
 import com.company.benefit.util.ApiResponse;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
@@ -13,6 +14,7 @@ import javax.validation.Valid;
 /**
  * 管理员认证控制器
  */
+@Slf4j
 @RestController
 @RequestMapping("/api/auth/admin")
 @RequiredArgsConstructor
@@ -25,8 +27,16 @@ public class AdminAuthController {
      */
     @PostMapping("/login")
     public ApiResponse<LoginResult> login(@Valid @RequestBody LoginRequest request) {
-        LoginResult result = adminAuthService.login(request.getUsername(), request.getPassword());
-        return ApiResponse.success(result);
+        log.info("收到管理员登录请求: {}", request.getUsername());
+        
+        try {
+            LoginResult result = adminAuthService.login(request.getUsername(), request.getPassword());
+            log.info("管理员登录请求处理成功: {}", request.getUsername());
+            return ApiResponse.success(result);
+        } catch (Exception e) {
+            log.error("管理员登录请求处理失败: {}, 错误: {}", request.getUsername(), e.getMessage());
+            return ApiResponse.error(500, e.getMessage());
+        }
     }
 
     /**
