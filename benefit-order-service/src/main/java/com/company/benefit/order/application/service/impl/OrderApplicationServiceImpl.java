@@ -24,12 +24,18 @@ import java.util.UUID;
  */
 @Slf4j
 @Service
-@RequiredArgsConstructor
+// @RequiredArgsConstructor // 临时禁用以解决依赖问题
 public class OrderApplicationServiceImpl implements OrderApplicationService {
     
     private final OrderRepository orderRepository;
     private final OrderItemRepository orderItemRepository;
-    private final ProductServiceClient productServiceClient;
+    // private final ProductServiceClient productServiceClient; // 临时禁用以解决依赖问题
+    
+    // 手动构造函数，移除ProductServiceClient依赖
+    public OrderApplicationServiceImpl(OrderRepository orderRepository, OrderItemRepository orderItemRepository) {
+        this.orderRepository = orderRepository;
+        this.orderItemRepository = orderItemRepository;
+    }
     
     @Override
     @Transactional

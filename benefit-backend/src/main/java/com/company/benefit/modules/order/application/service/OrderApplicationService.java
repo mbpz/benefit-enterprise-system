@@ -1,7 +1,8 @@
 package com.company.benefit.modules.order.application.service;
 
+import com.company.benefit.modules.order.application.dto.OrderCreateRequest;
+import com.company.benefit.modules.order.application.dto.OrderQueryRequest;
 import com.company.benefit.modules.order.domain.entity.Order;
-import com.company.benefit.modules.order.infrastructure.controller.OrderController;
 
 import java.util.List;
 
@@ -13,12 +14,12 @@ public interface OrderApplicationService {
     /**
      * 创建订单
      */
-    Order createOrder(OrderController.OrderCreateRequest request);
+    Order createOrder(OrderCreateRequest request);
     
     /**
      * 获取订单列表
      */
-    List<Order> getOrderList(OrderController.OrderQueryRequest request);
+    List<Order> getOrderList(OrderQueryRequest request);
     
     /**
      * 根据ID获取订单

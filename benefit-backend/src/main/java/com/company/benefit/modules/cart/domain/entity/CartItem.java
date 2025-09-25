@@ -30,6 +30,8 @@ public class CartItem {
     
     private BigDecimal productPrice;
     
+    private BigDecimal price;
+    
     private Integer quantity;
     
     private LocalDateTime createdAt;

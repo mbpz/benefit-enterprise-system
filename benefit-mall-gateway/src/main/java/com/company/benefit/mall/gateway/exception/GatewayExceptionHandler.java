@@ -1,6 +1,6 @@
 package com.company.benefit.mall.gateway.exception;
 
-import com.company.benefit.mall.gateway.common.ApiResponse;
+import com.company.benefit.shared.dto.ApiResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

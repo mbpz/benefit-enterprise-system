@@ -1,9 +1,6 @@
 package com.company.benefit.modules.cart.application.service;
 
-import com.company.benefit.modules.cart.application.dto.CartItemCreateRequest;
-import com.company.benefit.modules.cart.application.dto.CartItemDeleteRequest;
-import com.company.benefit.modules.cart.application.dto.CartItemQueryRequest;
-import com.company.benefit.modules.cart.application.dto.CartItemUpdateRequest;
+import com.company.benefit.modules.cart.application.dto.*;
 import com.company.benefit.modules.cart.domain.entity.CartItem;
 
 import java.util.List;
@@ -37,4 +34,30 @@ public interface CartApplicationService {
      * 清空购物车
      */
     void clearCart(String userId);
+    
+    // 商城购物车相关方法
+    /**
+     * 获取商城购物车列表
+     */
+    List<CartItem> getCartListForMall(Long userId);
+    
+    /**
+     * 添加到商城购物车
+     */
+    CartItem addToCartForMall(MallCartAddRequest request);
+    
+    /**
+     * 更新商城购物车项
+     */
+    CartItem updateCartItemForMall(MallCartUpdateRequest request);
+    
+    /**
+     * 清空商城购物车
+     */
+    void clearCartForMall(Long userId);
+    
+    /**
+     * 获取商城购物车统计
+     */
+    MallCartStatsResponse getCartStatsForMall(Long userId);
 }

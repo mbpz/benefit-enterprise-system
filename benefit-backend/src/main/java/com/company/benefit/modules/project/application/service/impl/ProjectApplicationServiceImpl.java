@@ -8,7 +8,7 @@ import com.company.benefit.modules.project.application.dto.ProjectUpdateRequest;
 import com.company.benefit.modules.project.application.service.ProjectApplicationService;
 import com.company.benefit.modules.project.domain.entity.Project;
 import com.company.benefit.modules.project.domain.service.ProjectDomainService;
-import com.company.benefit.modules.shared.domain.exception.BusinessException;
+import com.company.benefit.shared.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

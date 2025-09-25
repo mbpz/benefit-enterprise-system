@@ -29,14 +29,14 @@ public class CategoryRepositoryImpl implements CategoryRepository {
         try {
             WebClient webClient = webClientBuilder.baseUrl(backendBaseUrl).build();
             
-            Mono<Map<String, Object>> response = webClient
+            Mono<Map> response = webClient
                 .post()
                 .uri("/api/categories/list")
-                .bodyValue(Map.of())
+                .bodyValue(new java.util.HashMap<>())
                 .retrieve()
                 .bodyToMono(Map.class);
             
-            Map<String, Object> result = response.block();
+            Map result = response.block();
             
             if (result != null && result.get("data") != null) {
                 List<Map<String, Object>> categories = (List<Map<String, Object>>) result.get("data");
@@ -45,10 +45,10 @@ public class CategoryRepositoryImpl implements CategoryRepository {
                     .collect(java.util.stream.Collectors.toList());
             }
             
-            return List.of();
+            return new java.util.ArrayList<>();
         } catch (Exception e) {
             log.error("获取分类列表失败: {}", e.getMessage(), e);
-            return List.of();
+            return new java.util.ArrayList<>();
         }
     }
     
@@ -59,14 +59,14 @@ public class CategoryRepositoryImpl implements CategoryRepository {
         try {
             WebClient webClient = webClientBuilder.baseUrl(backendBaseUrl).build();
             
-            Mono<Map<String, Object>> response = webClient
+            Mono<Map> response = webClient
                 .post()
                 .uri("/api/categories/detail")
-                .bodyValue(Map.of("id", id))
+                .bodyValue(createMap("id", id))
                 .retrieve()
                 .bodyToMono(Map.class);
             
-            Map<String, Object> result = response.block();
+            Map result = response.block();
             
             if (result != null && result.get("data") != null) {
                 Map<String, Object> category = (Map<String, Object>) result.get("data");
@@ -87,14 +87,14 @@ public class CategoryRepositoryImpl implements CategoryRepository {
         try {
             WebClient webClient = webClientBuilder.baseUrl(backendBaseUrl).build();
             
-            Mono<Map<String, Object>> response = webClient
+            Mono<Map> response = webClient
                 .post()
                 .uri("/api/categories/children")
-                .bodyValue(Map.of("parentId", parentId))
+                .bodyValue(createMap("parentId", parentId))
                 .retrieve()
                 .bodyToMono(Map.class);
             
-            Map<String, Object> result = response.block();
+            Map result = response.block();
             
             if (result != null && result.get("data") != null) {
                 List<Map<String, Object>> categories = (List<Map<String, Object>>) result.get("data");
@@ -103,10 +103,10 @@ public class CategoryRepositoryImpl implements CategoryRepository {
                     .collect(java.util.stream.Collectors.toList());
             }
             
-            return List.of();
+            return new java.util.ArrayList<>();
         } catch (Exception e) {
             log.error("获取子分类失败: {}", e.getMessage(), e);
-            return List.of();
+            return new java.util.ArrayList<>();
         }
     }
     
@@ -117,14 +117,14 @@ public class CategoryRepositoryImpl implements CategoryRepository {
         try {
             WebClient webClient = webClientBuilder.baseUrl(backendBaseUrl).build();
             
-            Mono<Map<String, Object>> response = webClient
+            Mono<Map> response = webClient
                 .post()
                 .uri("/api/categories/list")
-                .bodyValue(Map.of("status", status))
+                .bodyValue(createMap("status", status))
                 .retrieve()
                 .bodyToMono(Map.class);
             
-            Map<String, Object> result = response.block();
+            Map result = response.block();
             
             if (result != null && result.get("data") != null) {
                 List<Map<String, Object>> categories = (List<Map<String, Object>>) result.get("data");
@@ -133,10 +133,10 @@ public class CategoryRepositoryImpl implements CategoryRepository {
                     .collect(java.util.stream.Collectors.toList());
             }
             
-            return List.of();
+            return new java.util.ArrayList<>();
         } catch (Exception e) {
             log.error("获取分类列表失败: {}", e.getMessage(), e);
-            return List.of();
+            return new java.util.ArrayList<>();
         }
     }
     
@@ -185,5 +185,18 @@ public class CategoryRepositoryImpl implements CategoryRepository {
             }
         }
         return null;
+    }
+    
+    private Map<String, Object> createMap(String key, Object value) {
+        Map<String, Object> map = new java.util.HashMap<>();
+        map.put(key, value);
+        return map;
+    }
+    
+    private Map<String, Object> createMap(String key1, Object value1, String key2, Object value2) {
+        Map<String, Object> map = new java.util.HashMap<>();
+        map.put(key1, value1);
+        map.put(key2, value2);
+        return map;
     }
 }

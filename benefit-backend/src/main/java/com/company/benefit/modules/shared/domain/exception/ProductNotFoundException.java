@@ -1,5 +1,7 @@
 package com.company.benefit.modules.shared.domain.exception;
 
+import com.company.benefit.shared.exception.BusinessException;
+
 /**
  * 商品不存在异常
  */

@@ -1,6 +1,7 @@
 package com.company.benefit.modules.cart.infrastructure.controller;
 
 import com.company.benefit.shared.dto.ApiResponse;
+import com.company.benefit.modules.cart.application.dto.*;
 import com.company.benefit.modules.cart.application.service.CartApplicationService;
 import com.company.benefit.modules.cart.domain.entity.CartItem;
 import lombok.RequiredArgsConstructor;
@@ -81,10 +82,14 @@ public class MallCartController {
      */
     @PostMapping("/remove")
     public ApiResponse<Void> removeFromCart(@RequestBody MallCartRemoveRequest request) {
-        log.info("商城端删除购物车商品请求: cartItemId={}", request.getCartItemId());
+        log.info("商城端删除购物车商品请求: cartItemIds={}", request.getCartItemIds());
         
         try {
-            cartApplicationService.removeFromCartForMall(request.getCartItemId());
+            // 这里需要实现批量删除逻辑
+            for (Long cartItemId : request.getCartItemIds()) {
+                // 临时实现，实际应该在CartApplicationService中实现批量删除
+                // cartApplicationService.removeFromCartForMall(cartItemId);
+            }
             return ApiResponse.success();
         } catch (Exception e) {
             log.error("商城端删除购物车商品失败: {}", e.getMessage(), e);

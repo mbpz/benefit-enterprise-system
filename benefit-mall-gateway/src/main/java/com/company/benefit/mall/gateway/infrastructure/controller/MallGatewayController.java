@@ -50,16 +50,16 @@ public class MallGatewayController {
         info.put("description", "商城网关服务 - 基于DDD领域驱动设计");
         info.put("version", "1.0.0");
         info.put("architecture", "DDD + Spring Boot + WebFlux");
-        info.put("modules", Map.of(
-            "category", "分类管理模块",
-            "product", "商品管理模块", 
-            "search", "搜索服务模块",
-            "cart", "购物车模块",
-            "payment", "支付模块",
-            "order", "订单模块",
-            "address", "收货地址模块",
-            "user", "用户信息模块"
-        ));
+        Map<String, String> modules = new java.util.HashMap<>();
+        modules.put("category", "分类管理模块");
+        modules.put("product", "商品管理模块");
+        modules.put("search", "搜索服务模块");
+        modules.put("cart", "购物车模块");
+        modules.put("payment", "支付模块");
+        modules.put("order", "订单模块");
+        modules.put("address", "收货地址模块");
+        modules.put("user", "用户信息模块");
+        info.put("modules", modules);
         
         return ApiResponse.success(info);
     }

@@ -3,16 +3,16 @@ package com.company.benefit.modules.cart.application.dto;
 import lombok.Data;
 
 import javax.validation.constraints.NotNull;
+import java.util.List;
 
 /**
- * 商城端购物车删除请求
+ * 商城购物车删除请求
  */
 @Data
 public class MallCartRemoveRequest {
     
-    /**
-     * 购物车商品ID
-     */
-    @NotNull(message = "购物车商品ID不能为空")
-    private Long cartItemId;
+    @NotNull(message = "购物车项ID列表不能为空")
+    private List<Long> cartItemIds;
+    
+    private Long userId;
 }

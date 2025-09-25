@@ -36,6 +36,18 @@ public class Product {
     
     private Integer status;
     
+    private Integer sortOrder;
+    
+    private String tags;
+    
+    private String specifications;
+    
+    private Integer weight;
+    
+    private Integer volume;
+    
+    private Integer salesCount;
+    
     private LocalDateTime createdAt;
     
     private LocalDateTime updatedAt;

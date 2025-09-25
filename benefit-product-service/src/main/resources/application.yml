@@ -11,10 +11,10 @@ spring:
     password: Welcome2023
     driver-class-name: com.mysql.cj.jdbc.Driver
   
-  redis:
-    host: localhost
-    port: 6379
-    database: 1
+  # redis: # 临时禁用以解决认证问题
+  #   host: localhost
+  #   port: 6379
+  #   database: 1
 
 mybatis-plus:
   configuration:

@@ -88,7 +88,7 @@ public class ProductDomainServiceImpl implements ProductDomainService {
     @Override
     public List<Product> getRelatedProducts(Product product, List<Product> allProducts) {
         if (product == null || allProducts == null || allProducts.isEmpty()) {
-            return List.of();
+            return new java.util.ArrayList<>();
         }
         
         return allProducts.stream()

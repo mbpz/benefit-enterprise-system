@@ -2,7 +2,7 @@ package com.company.benefit.modules.participant.domain.service.impl;
 
 import com.company.benefit.modules.participant.domain.entity.Participant;
 import com.company.benefit.modules.participant.domain.service.ParticipantDomainService;
-import com.company.benefit.modules.shared.domain.exception.BusinessException;
+import com.company.benefit.shared.exception.BusinessException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 

@@ -15,6 +15,7 @@ spring:
     host: localhost
     port: 6379
     database: 2
+    password: Welcome2023
 
 mybatis-plus:
   configuration:
@@ -27,8 +28,11 @@ feign:
   client:
     config:
       default:
-        connect-timeout: 5000
-        read-timeout: 5000
+        connect-timeout: 10000
+        read-timeout: 10000
+        logger-level: basic
+  hystrix:
+    enabled: false
 
 logging:
   level:

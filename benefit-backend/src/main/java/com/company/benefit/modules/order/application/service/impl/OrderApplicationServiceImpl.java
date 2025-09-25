@@ -2,7 +2,8 @@ package com.company.benefit.modules.order.application.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.company.benefit.modules.order.infrastructure.controller.OrderController;
+import com.company.benefit.modules.order.application.dto.OrderCreateRequest;
+import com.company.benefit.modules.order.application.dto.OrderQueryRequest;
 import com.company.benefit.modules.order.application.service.OrderApplicationService;
 import com.company.benefit.modules.order.domain.entity.Order;
 import com.company.benefit.modules.order.domain.entity.OrderItem;
@@ -42,7 +43,7 @@ public class OrderApplicationServiceImpl implements OrderApplicationService {
     
     @Override
     @Transactional
-    public Order createOrder(OrderController.OrderCreateRequest request) {
+    public Order createOrder(OrderCreateRequest request) {
         log.info("创建订单: userId={}, items={}", request.getUserId(), request.getItems().size());
         
         // 验证用户是否存在
@@ -61,7 +62,7 @@ public class OrderApplicationServiceImpl implements OrderApplicationService {
         
         // 计算订单金额
         BigDecimal totalAmount = BigDecimal.ZERO;
-        for (OrderController.OrderItemRequest itemRequest : request.getItems()) {
+        for (OrderCreateRequest.OrderItemRequest itemRequest : request.getItems()) {
             // 获取商品信息
             com.company.benefit.modules.product.domain.entity.Product product = productApplicationService.getProductById(itemRequest.getProductId());
             if (product == null) {
@@ -102,7 +103,7 @@ public class OrderApplicationServiceImpl implements OrderApplicationService {
         orderRepository.insert(order);
         
         // 扣减库存
-        for (OrderController.OrderItemRequest itemRequest : request.getItems()) {
+        for (OrderCreateRequest.OrderItemRequest itemRequest : request.getItems()) {
             productApplicationService.reduceStock(itemRequest.getProductId(), itemRequest.getQuantity());
         }
         
@@ -115,7 +116,7 @@ public class OrderApplicationServiceImpl implements OrderApplicationService {
     }
     
     @Override
-    public List<Order> getOrderList(OrderController.OrderQueryRequest request) {
+    public List<Order> getOrderList(OrderQueryRequest request) {
         log.info("获取订单列表: userId={}", request.getUserId());
         
         QueryWrapper<Order> queryWrapper = new QueryWrapper<>();
@@ -271,26 +272,5 @@ public class OrderApplicationServiceImpl implements OrderApplicationService {
         for (OrderItem item : orderItems) {
             productApplicationService.increaseStock(item.getProductId(), item.getQuantity());
         }
-    }
-    
-    // 请求对象类
-    public static class OrderQueryRequest {
-        private Long userId;
-        private Integer status;
-        private Integer pageNum = 1;
-        private Integer pageSize = 10;
-        
-        // Getters and Setters
-        public Long getUserId() { return userId; }
-        public void setUserId(Long userId) { this.userId = userId; }
-        
-        public Integer getStatus() { return status; }
-        public void setStatus(Integer status) { this.status = status; }
-        
-        public Integer getPageNum() { return pageNum; }
-        public void setPageNum(Integer pageNum) { this.pageNum = pageNum; }
-        
-        public Integer getPageSize() { return pageSize; }
-        public void setPageSize(Integer pageSize) { this.pageSize = pageSize; }
     }
 }

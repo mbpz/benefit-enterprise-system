@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -677,7 +678,7 @@ public class ProductApplicationServiceImpl implements ProductApplicationService 
         Product product = new Product();
         product.setProductName(request.getProductName());
         product.setDescription(request.getDescription());
-        product.setPrice(request.getPrice());
+        product.setPrice(BigDecimal.valueOf(request.getPrice()));
         product.setStock(request.getStock());
         product.setCategoryId(request.getCategoryId());
         product.setImageUrl(request.getImageUrl());
@@ -722,7 +723,7 @@ public class ProductApplicationServiceImpl implements ProductApplicationService 
         // 更新商品信息
         existingProduct.setProductName(request.getProductName());
         existingProduct.setDescription(request.getDescription());
-        existingProduct.setPrice(request.getPrice());
+        existingProduct.setPrice(BigDecimal.valueOf(request.getPrice()));
         existingProduct.setStock(request.getStock());
         existingProduct.setCategoryId(request.getCategoryId());
         existingProduct.setImageUrl(request.getImageUrl());
@@ -891,17 +892,17 @@ public class ProductApplicationServiceImpl implements ProductApplicationService 
         long totalStock = products.stream().mapToLong(Product::getStock).sum();
         response.setTotalStock(totalStock);
         
-        double totalValue = products.stream().mapToDouble(p -> p.getPrice() * p.getStock()).sum();
+        double totalValue = products.stream().mapToDouble(p -> p.getPrice().multiply(BigDecimal.valueOf(p.getStock())).doubleValue()).sum();
         response.setTotalValue(totalValue);
         
         if (!products.isEmpty()) {
-            double averagePrice = products.stream().mapToDouble(Product::getPrice).average().orElse(0.0);
+            double averagePrice = products.stream().mapToDouble(p -> p.getPrice().doubleValue()).average().orElse(0.0);
             response.setAveragePrice(averagePrice);
             
-            double maxPrice = products.stream().mapToDouble(Product::getPrice).max().orElse(0.0);
+            double maxPrice = products.stream().mapToDouble(p -> p.getPrice().doubleValue()).max().orElse(0.0);
             response.setMaxPrice(maxPrice);
             
-            double minPrice = products.stream().mapToDouble(Product::getPrice).min().orElse(0.0);
+            double minPrice = products.stream().mapToDouble(p -> p.getPrice().doubleValue()).min().orElse(0.0);
             response.setMinPrice(minPrice);
             
             long totalSales = products.stream().mapToLong(Product::getSalesCount).sum();
@@ -999,7 +1000,7 @@ public class ProductApplicationServiceImpl implements ProductApplicationService 
         InternalProductInfoResponse response = new InternalProductInfoResponse();
         response.setProductId(product.getId());
         response.setProductName(product.getProductName());
-        response.setPrice(product.getPrice());
+        response.setPrice(product.getPrice().doubleValue());
         response.setStock(product.getStock());
         response.setStatus(product.getStatus());
         response.setCategoryId(product.getCategoryId());
@@ -1021,7 +1022,7 @@ public class ProductApplicationServiceImpl implements ProductApplicationService 
                     InternalProductInfoResponse response = new InternalProductInfoResponse();
                     response.setProductId(product.getId());
                     response.setProductName(product.getProductName());
-                    response.setPrice(product.getPrice());
+                    response.setPrice(product.getPrice().doubleValue());
                     response.setStock(product.getStock());
                     response.setStatus(product.getStatus());
                     response.setCategoryId(product.getCategoryId());

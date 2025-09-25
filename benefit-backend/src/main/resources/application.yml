@@ -15,6 +15,7 @@ spring:
     host: localhost
     port: 6379
     database: 5
+    password: Welcome2023
 
 app:
   jwt:
