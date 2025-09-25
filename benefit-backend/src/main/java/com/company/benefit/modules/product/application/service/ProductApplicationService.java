@@ -2,7 +2,7 @@ package com.company.benefit.modules.product.application.service;
 
 import com.company.benefit.modules.product.domain.entity.Product;
 import com.company.benefit.modules.product.domain.entity.ProductCategory;
-import com.company.benefit.modules.product.infrastructure.controller.ProductController;
+import com.company.benefit.modules.product.application.dto.ProductQueryRequest;
 import com.company.benefit.modules.product.application.dto.*;
 
 import java.util.List;
@@ -15,7 +15,7 @@ public interface ProductApplicationService {
     /**
      * 获取商品列表
      */
-    List<Product> getProductList(ProductController.ProductQueryRequest request);
+    List<Product> getProductList(ProductQueryRequest request);
     
     /**
      * 根据ID获取商品

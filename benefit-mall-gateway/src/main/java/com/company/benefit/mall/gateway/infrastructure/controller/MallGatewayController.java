@@ -1,6 +1,6 @@
 package com.company.benefit.mall.gateway.infrastructure.controller;
 
-import com.company.benefit.mall.gateway.common.ApiResponse;
+import com.company.benefit.shared.dto.ApiResponse;
 import com.company.benefit.mall.gateway.modules.category.infrastructure.controller.CategoryController;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

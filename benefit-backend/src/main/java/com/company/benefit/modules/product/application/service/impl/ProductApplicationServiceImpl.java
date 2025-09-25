@@ -5,7 +5,6 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.company.benefit.modules.product.application.dto.ProductCreateRequest;
 import com.company.benefit.modules.product.application.dto.ProductQueryRequest;
 import com.company.benefit.modules.product.application.dto.*;
-import com.company.benefit.modules.product.infrastructure.controller.ProductController;
 import com.company.benefit.modules.product.application.service.ProductApplicationService;
 import com.company.benefit.modules.product.domain.entity.Product;
 import com.company.benefit.modules.product.domain.entity.ProductCategory;
@@ -38,7 +37,7 @@ public class ProductApplicationServiceImpl implements ProductApplicationService 
     private final DomainEventPublisher domainEventPublisher;
     
     @Override
-    public List<Product> getProductList(ProductController.ProductQueryRequest request) {
+    public List<Product> getProductList(ProductQueryRequest request) {
         log.info("获取商品列表: {}", request);
         
         QueryWrapper<Product> queryWrapper = new QueryWrapper<>();

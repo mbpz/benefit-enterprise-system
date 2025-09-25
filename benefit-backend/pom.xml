@@ -116,5 +116,12 @@
       <groupId>com.fasterxml.jackson.datatype</groupId>
       <artifactId>jackson-datatype-jsr310</artifactId>
     </dependency>
+    
+    <!-- Benefit Shared Library -->
+    <dependency>
+      <groupId>com.company</groupId>
+      <artifactId>benefit-shared</artifactId>
+      <version>1.0.0</version>
+    </dependency>
   </dependencies>
 </project>

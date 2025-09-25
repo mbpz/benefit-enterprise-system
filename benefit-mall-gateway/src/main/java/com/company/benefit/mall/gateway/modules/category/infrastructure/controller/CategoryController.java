@@ -1,6 +1,6 @@
 package com.company.benefit.mall.gateway.modules.category.infrastructure.controller;
 
-import com.company.benefit.mall.gateway.common.ApiResponse;
+import com.company.benefit.shared.dto.ApiResponse;
 import com.company.benefit.mall.gateway.modules.category.application.service.CategoryApplicationService;
 import com.company.benefit.mall.gateway.modules.category.domain.entity.Category;
 import lombok.RequiredArgsConstructor;
