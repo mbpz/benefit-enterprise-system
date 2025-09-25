@@ -1,6 +1,6 @@
 package com.company.benefit.modules.cart.infrastructure.controller;
 
-import com.company.benefit.modules.shared.application.dto.ApiResponse;
+import com.company.benefit.shared.dto.ApiResponse;
 import com.company.benefit.modules.cart.application.service.CartApplicationService;
 import com.company.benefit.modules.cart.domain.entity.CartItem;
 import lombok.RequiredArgsConstructor;

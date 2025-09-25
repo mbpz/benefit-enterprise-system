@@ -51,10 +51,27 @@ start_service() {
     # 检查是否有Maven项目
     if [ -f "pom.xml" ]; then
         echo -e "${GREEN}使用Maven启动 $service_name 服务${NC}"
+        
+        # 启动服务并捕获输出
         nohup mvn spring-boot:run > "../$LOG_DIR/$service_name.log" 2>&1 &
         local pid=$!
         echo $pid > "../$LOG_DIR/$service_name.pid"
         echo -e "${GREEN}$service_name 服务已启动，PID: $pid，端口: $port${NC}"
+        
+        # 等待服务启动，增加等待时间
+        echo -e "${BLUE}等待 $service_name 服务启动...${NC}"
+        sleep 10
+        
+        # 检查服务是否启动成功
+        if lsof -Pi :$port -sTCP:LISTEN -t >/dev/null ; then
+            echo -e "${GREEN}✓ $service_name 服务启动成功${NC}"
+        else
+            echo -e "${RED}✗ $service_name 服务启动失败${NC}"
+            echo -e "${YELLOW}正在分析启动失败原因...${NC}"
+            
+            # 分析启动失败原因
+            analyze_startup_failure "$service_name" "$port"
+        fi
     else
         echo -e "${RED}错误: 未找到 pom.xml 文件${NC}"
         return 1
@@ -62,16 +79,85 @@ start_service() {
     
     # 返回上级目录
     cd ..
+}
+
+# 分析启动失败原因
+analyze_startup_failure() {
+    local service_name=$1
+    local port=$2
+    local log_file="$LOG_DIR/$service_name.log"
     
-    # 等待服务启动
-    sleep 3
+    echo -e "${YELLOW}=== $service_name 启动失败分析 ===${NC}"
     
-    # 检查服务是否启动成功
-    if lsof -Pi :$port -sTCP:LISTEN -t >/dev/null ; then
-        echo -e "${GREEN}✓ $service_name 服务启动成功${NC}"
-    else
-        echo -e "${RED}✗ $service_name 服务启动失败${NC}"
+    # 检查日志文件是否存在
+    if [ ! -f "$log_file" ]; then
+        echo -e "${RED}错误: 日志文件 $log_file 不存在${NC}"
+        return 1
     fi
+    
+    # 检查常见的启动失败原因
+    echo -e "${BLUE}检查常见问题...${NC}"
+    
+    # 1. 检查依赖问题
+    if grep -q "Could not resolve dependencies" "$log_file"; then
+        echo -e "${RED}❌ 依赖解析失败${NC}"
+        echo -e "${YELLOW}建议: 运行 'mvn clean install' 安装依赖${NC}"
+        grep -A 5 -B 5 "Could not resolve dependencies" "$log_file"
+    fi
+    
+    # 2. 检查Bean创建问题
+    if grep -q "required a bean of type" "$log_file"; then
+        echo -e "${RED}❌ Bean依赖注入失败${NC}"
+        echo -e "${YELLOW}建议: 检查配置类和Bean定义${NC}"
+        grep -A 3 -B 3 "required a bean of type" "$log_file"
+    fi
+    
+    # 3. 检查数据库连接问题
+    if grep -q "Connection refused" "$log_file" || grep -q "Unknown database" "$log_file"; then
+        echo -e "${RED}❌ 数据库连接失败${NC}"
+        echo -e "${YELLOW}建议: 检查MySQL服务是否启动，数据库是否存在${NC}"
+        grep -A 3 -B 3 -i "connection\|database" "$log_file"
+    fi
+    
+    # 4. 检查Redis连接问题
+    if grep -q "Connection refused" "$log_file" && grep -q "redis" "$log_file"; then
+        echo -e "${RED}❌ Redis连接失败${NC}"
+        echo -e "${YELLOW}建议: 检查Redis服务是否启动${NC}"
+    fi
+    
+    # 5. 检查端口占用问题
+    if grep -q "Address already in use" "$log_file"; then
+        echo -e "${RED}❌ 端口被占用${NC}"
+        echo -e "${YELLOW}建议: 检查端口 $port 是否被其他进程占用${NC}"
+    fi
+    
+    # 6. 检查配置文件问题
+    if grep -q "Could not resolve placeholder" "$log_file"; then
+        echo -e "${RED}❌ 配置参数解析失败${NC}"
+        echo -e "${YELLOW}建议: 检查application.yml配置文件${NC}"
+        grep -A 2 -B 2 "Could not resolve placeholder" "$log_file"
+    fi
+    
+    # 7. 检查类路径问题
+    if grep -q "ClassNotFoundException\|NoClassDefFoundError" "$log_file"; then
+        echo -e "${RED}❌ 类路径问题${NC}"
+        echo -e "${YELLOW}建议: 检查依赖是否正确安装${NC}"
+        grep -A 2 -B 2 "ClassNotFoundException\|NoClassDefFoundError" "$log_file"
+    fi
+    
+    # 8. 检查Spring Boot启动问题
+    if grep -q "Application run failed" "$log_file"; then
+        echo -e "${RED}❌ Spring Boot应用启动失败${NC}"
+        echo -e "${YELLOW}建议: 检查应用配置和依赖${NC}"
+        grep -A 5 -B 5 "Application run failed" "$log_file"
+    fi
+    
+    # 显示最近的错误日志
+    echo -e "${BLUE}最近的错误日志:${NC}"
+    tail -20 "$log_file" | grep -E "(ERROR|FATAL|Exception|Failed)" || echo "未找到明显错误信息"
+    
+    echo -e "${BLUE}完整日志文件: $log_file${NC}"
+    echo -e "${YELLOW}查看完整日志: tail -f $log_file${NC}"
 }
 
 # 停止服务函数
@@ -121,12 +207,15 @@ show_help() {
     echo "  restart   重启所有微服务"
     echo "  status    检查服务状态"
     echo "  logs      查看服务日志"
+    echo "  diagnose  诊断启动失败原因"
+    echo "  fix       自动修复启动问题"
     echo "  help      显示帮助信息"
     echo ""
     echo "示例:"
     echo "  $0 start     # 启动所有服务"
     echo "  $0 stop      # 停止所有服务"
     echo "  $0 status    # 检查服务状态"
+    echo "  $0 diagnose  # 诊断启动问题"
 }
 
 # 查看日志
@@ -195,6 +284,28 @@ main() {
             
         "logs")
             show_logs
+            ;;
+            
+        "diagnose")
+            echo -e "${BLUE}=== 诊断所有服务启动问题 ===${NC}"
+            for service in "${SERVICES[@]}"; do
+                IFS=':' read -r name port <<< "$service"
+                if ! check_service "$name" "$port" >/dev/null 2>&1; then
+                    echo -e "${YELLOW}诊断 $name 服务...${NC}"
+                    analyze_startup_failure "$name" "$port"
+                    echo ""
+                fi
+            done
+            ;;
+            
+        "fix")
+            echo -e "${BLUE}=== 自动修复启动问题 ===${NC}"
+            echo -e "${YELLOW}正在运行修复脚本...${NC}"
+            if [ -f "./fix-startup-issues.sh" ]; then
+                ./fix-startup-issues.sh
+            else
+                echo -e "${RED}错误: 修复脚本不存在${NC}"
+            fi
             ;;
             
         "help"|"-h"|"--help")

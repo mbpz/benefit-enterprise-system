@@ -74,6 +74,13 @@
             <scope>provided</scope>
         </dependency>
 
+        <!-- Benefit Shared Library -->
+        <dependency>
+            <groupId>com.company</groupId>
+            <artifactId>benefit-shared</artifactId>
+            <version>1.0.0</version>
+        </dependency>
+
         <!-- 日志 -->
         <dependency>
             <groupId>net.logstash.logback</groupId>

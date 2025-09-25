@@ -12,11 +12,11 @@ RUN apk add --no-cache curl
 COPY target/benefit-mall-gateway-*.jar app.jar
 
 # 暴露端口
-EXPOSE 8081
+EXPOSE 8080
 
 # 健康检查
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
-  CMD curl -f http://localhost:8081/mall-gateway/api/mall/health || exit 1
+  CMD curl -f http://localhost:8080/actuator/health || exit 1
 
 # 启动应用
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

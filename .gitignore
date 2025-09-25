@@ -8,3 +8,7 @@ benefit-frontend/package-lock.json
 benefit-backend/logs
 *.log
 logs
+benefit-mall-gateway/target
+benefit-shared/target
+benefit-mall-gateway/target
+benefit-shared/target

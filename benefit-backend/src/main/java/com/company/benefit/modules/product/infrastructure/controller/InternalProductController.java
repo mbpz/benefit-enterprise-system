@@ -1,6 +1,6 @@
 package com.company.benefit.modules.product.infrastructure.controller;
 
-import com.company.benefit.modules.shared.application.dto.ApiResponse;
+import com.company.benefit.shared.dto.ApiResponse;
 import com.company.benefit.modules.product.application.service.ProductApplicationService;
 import com.company.benefit.modules.product.application.dto.*;
 import com.company.benefit.modules.product.domain.entity.Product;

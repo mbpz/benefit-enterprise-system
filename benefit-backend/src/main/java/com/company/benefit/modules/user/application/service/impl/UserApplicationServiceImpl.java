@@ -1,6 +1,6 @@
 package com.company.benefit.modules.user.application.service.impl;
 
-import com.company.benefit.modules.shared.application.dto.ApiResponse;
+import com.company.benefit.shared.dto.ApiResponse;
 import com.company.benefit.modules.user.application.dto.LoginRequest;
 import com.company.benefit.modules.user.application.dto.LoginResult;
 import com.company.benefit.modules.user.application.service.UserApplicationService;

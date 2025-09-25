@@ -26,27 +26,119 @@ services:
     volumes:
       - redis_data:/data
 
-  # 后端服务
-  backend:
+  # 网关服务
+  benefit-mall-gateway:
     build:
-      context: ./benefit-backend
+      context: ./benefit-mall-gateway
       dockerfile: Dockerfile
-    container_name: benefit-backend
+    container_name: benefit-mall-gateway
     ports:
       - "8080:8080"
     environment:
       - SPRING_PROFILES_ACTIVE=prod
       - MYSQL_HOST=mysql
-      - MYSQL_PORT=3306
-      - MYSQL_DATABASE=benefit_system
-      - MYSQL_USERNAME=benefit_user
-      - MYSQL_PASSWORD=benefit_pass
       - REDIS_HOST=redis
-      - REDIS_PORT=6379
-      - WECHAT_MP_APPID=${WECHAT_MP_APPID}
-      - WECHAT_MP_APPSECRET=${WECHAT_MP_APPSECRET}
+    depends_on:
+      - mysql
+      - redis
+
+  # 用户服务
+  benefit-user-service:
+    build:
+      context: ./benefit-user-service
+      dockerfile: Dockerfile
+    container_name: benefit-user-service
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - MYSQL_HOST=mysql
+      - REDIS_HOST=redis
+    depends_on:
+      - mysql
+      - redis
+
+  # 商品服务
+  benefit-product-service:
+    build:
+      context: ./benefit-product-service
+      dockerfile: Dockerfile
+    container_name: benefit-product-service
+    ports:
+      - "8082:8082"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - MYSQL_HOST=mysql
+      - REDIS_HOST=redis
+    depends_on:
+      - mysql
+      - redis
+
+  # 订单服务
+  benefit-order-service:
+    build:
+      context: ./benefit-order-service
+      dockerfile: Dockerfile
+    container_name: benefit-order-service
+    ports:
+      - "8083:8083"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - MYSQL_HOST=mysql
+      - REDIS_HOST=redis
+    depends_on:
+      - mysql
+      - redis
+      - benefit-product-service
+
+  # 项目服务
+  benefit-project-service:
+    build:
+      context: ./benefit-project-service
+      dockerfile: Dockerfile
+    container_name: benefit-project-service
+    ports:
+      - "8084:8084"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - MYSQL_HOST=mysql
+      - REDIS_HOST=redis
+    depends_on:
+      - mysql
+      - redis
+
+  # 微信服务
+  benefit-wechat-service:
+    build:
+      context: ./benefit-wechat-service
+      dockerfile: Dockerfile
+    container_name: benefit-wechat-service
+    ports:
+      - "8085:8085"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - MYSQL_HOST=mysql
+      - REDIS_HOST=redis
+      - WECHAT_APP_ID=${WECHAT_APP_ID}
+      - WECHAT_APP_SECRET=${WECHAT_APP_SECRET}
       - WECHAT_MCH_ID=${WECHAT_MCH_ID}
-      - WECHAT_PAY_KEY=${WECHAT_PAY_KEY}
+      - WECHAT_MCH_KEY=${WECHAT_MCH_KEY}
+    depends_on:
+      - mysql
+      - redis
+
+  # 管理端服务
+  benefit-backend:
+    build:
+      context: ./benefit-backend
+      dockerfile: Dockerfile
+    container_name: benefit-backend
+    ports:
+      - "8086:8086"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - MYSQL_HOST=mysql
+      - REDIS_HOST=redis
     depends_on:
       - mysql
       - redis
@@ -62,7 +154,7 @@ services:
     environment:
       - VITE_API_URL=http://localhost:8080/api
     depends_on:
-      - backend
+      - benefit-mall-gateway
 
   # PC管理端服务
   admin:
@@ -75,7 +167,7 @@ services:
     environment:
       - VITE_API_URL=http://localhost:8080/api
     depends_on:
-      - backend
+      - benefit-mall-gateway
 
 volumes:
   mysql_data:

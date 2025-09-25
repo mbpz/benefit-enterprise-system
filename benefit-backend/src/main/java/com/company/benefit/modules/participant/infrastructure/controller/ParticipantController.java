@@ -6,7 +6,7 @@ import com.company.benefit.modules.participant.application.dto.ParticipantQueryR
 import com.company.benefit.modules.participant.application.dto.ParticipantUpdateRequest;
 import com.company.benefit.modules.participant.application.service.ParticipantApplicationService;
 import com.company.benefit.modules.participant.domain.entity.Participant;
-import com.company.benefit.modules.shared.application.dto.ApiResponse;
+import com.company.benefit.shared.dto.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
