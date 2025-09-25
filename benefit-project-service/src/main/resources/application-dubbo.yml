@@ -1,0 +1,11 @@
+# Dubbo配置
+dubbo:
+  application:
+    name: benefit-project-service
+  registry:
+    address: nacos://localhost:8848
+  protocol:
+    name: dubbo
+    port: 20885
+  provider:
+    timeout: 3000

@@ -2,48 +2,65 @@
 
 ## 项目简介
 
-Benefit Enterprise System 是一个基于微服务架构的企业级福利管理系统，为企业和员工提供完整的福利管理解决方案。
+Benefit Enterprise System 是一个基于微服务架构的企业级福利管理系统，采用 Dubbo + Nacos 服务治理，为企业和员工提供完整的福利管理解决方案。
 
 ## 系统架构
 
+### 微服务架构图
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                    Frontend Layer                              │
-│  ┌─────────────────┐              ┌─────────────────┐          │
-│  │  benefit-admin  │              │ benefit-frontend│          │
-│  │   (管理端)      │              │   (商城端)      │          │
-│  └─────────────────┘              └─────────────────┘          │
-└─────────────────────────────────────────────────────────────────┘
-                                │
-                                ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    Gateway Layer                               │
-│  ┌─────────────────────────────────────────────────────────────┐│
-│  │              benefit-mall-gateway                           ││
-│  │              (商城网关服务)                                 ││
-│  └─────────────────────────────────────────────────────────────┘│
-└─────────────────────────────────────────────────────────────────┘
-                                │
-                                ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    Backend Layer                               │
-│  ┌─────────────────────────────────────────────────────────────┐│
-│  │              benefit-backend                                ││
-│  │              (后端服务)                                     ││
-│  └─────────────────────────────────────────────────────────────┘│
-└─────────────────────────────────────────────────────────────────┘
+┌─────────────────┐    ┌─────────────────┐
+│   benefit-admin │    │  benefit-frontend│
+│   (管理前端)     │    │   (商城前端)     │
+└─────────┬───────┘    └─────────┬───────┘
+          │ HTTP                  │ HTTP
+          ▼                      ▼
+┌─────────────────┐    ┌─────────────────┐
+│  benefit-backend │    │benefit-mall-gateway│
+│   (管理服务)     │    │   (商城网关)     │
+└─────────┬───────┘    └─────────┬───────┘
+          │ Dubbo                │ Dubbo
+          ▼                      ▼
+┌─────────────────────────────────────────┐
+│           微服务集群 (Nacos注册)          │
+│  ┌─────────┐ ┌─────────┐ ┌─────────┐   │
+│  │user-svc │ │product- │ │order-svc│   │
+│  │         │ │svc      │ │         │   │
+│  └─────────┘ └─────────┘ └─────────┘   │
+│  ┌─────────┐ ┌─────────┐              │
+│  │project- │ │wechat-  │              │
+│  │svc      │ │svc      │              │
+│  └─────────┘ └─────────┘              │
+└─────────────────────────────────────────┘
 ```
+
+### 服务端口分配
+| 服务 | HTTP端口 | Dubbo端口 | 角色 | 状态 |
+|------|----------|-----------|------|------|
+| benefit-user-service | 8081 | 20881 | 服务提供者 | ✅ 完成 |
+| benefit-product-service | 8082 | 20882 | 服务提供者 | ✅ 完成 |
+| benefit-order-service | 8083 | 20884 | 服务提供者 | ✅ 完成 |
+| benefit-project-service | 8084 | 20885 | 服务提供者 | ✅ 完成 |
+| benefit-wechat-service | 8085 | 20886 | 服务提供者 | ✅ 完成 |
+| benefit-mall-gateway | 8080 | 20883 | 服务消费者 | ✅ 完成 |
+| benefit-backend | 8086 | 20880 | 服务消费者 | ✅ 完成 |
 
 ## 项目结构
 
 ```
 benefit-enterprise-system/
-├── benefit-admin/              # 管理端前端 (Vue 3 + Element Plus)
-├── benefit-frontend/           # 商城端前端 (Vue 3 + Vant)
-├── benefit-mall-gateway/       # 商城网关服务 (Spring Boot + WebFlux)
-├── benefit-backend/            # 后端服务 (Spring Boot + DDD)
+├── benefit-shared/             # 共享库 (Dubbo接口定义)
+├── benefit-user-service/       # 用户服务 (端口: 8081)
+├── benefit-product-service/    # 商品服务 (端口: 8082)
+├── benefit-order-service/      # 订单服务 (端口: 8083)
+├── benefit-project-service/    # 项目服务 (端口: 8084)
+├── benefit-wechat-service/     # 微信服务 (端口: 8085)
+├── benefit-mall-gateway/       # 商城网关 (端口: 8080)
+├── benefit-backend/            # 管理服务 (端口: 8086)
+├── benefit-admin/              # 管理端前端 (端口: 3002)
+├── benefit-frontend/           # 商城端前端 (端口: 3000)
 ├── docker-compose.yml          # Docker编排文件
-├── deploy.sh                   # 部署脚本
+├── docker-compose.env          # 环境变量配置
+├── start-all-services.sh       # 启动脚本
 └── README.md                   # 项目说明
 ```
 
@@ -67,11 +84,18 @@ benefit-enterprise-system/
 - **Spring Security** - 安全框架
 - **JWT** - JSON Web Token认证
 
+### 微服务技术
+- **Dubbo 3.0.9** - 高性能RPC框架
+- **Nacos 2.2.0** - 服务注册与发现
+- **Spring Cloud** - 微服务治理
+- **Docker** - 容器化部署
+
 ### 架构模式
 - **DDD** - 领域驱动设计
 - **微服务架构** - 服务拆分和治理
 - **RESTful API** - REST架构风格
 - **响应式编程** - 异步非阻塞处理
+- **RPC通信** - Dubbo高性能调用
 
 ## 快速开始
 
@@ -82,81 +106,110 @@ benefit-enterprise-system/
 - **MySQL**: 8.0+
 - **Redis**: 6.0+
 - **Maven**: 3.6+
+- **Docker**: 20.0+ (可选)
 
-### 1. 克隆项目
+### 方式一：Docker Compose 启动 (推荐)
 
 ```bash
+# 1. 克隆项目
 git clone <repository-url>
 cd benefit-enterprise-system
+
+# 2. 启动所有服务
+docker-compose up -d
+
+# 3. 查看服务状态
+docker-compose ps
+
+# 4. 查看日志
+docker-compose logs -f
 ```
 
-### 2. 启动后端服务
+### 方式二：本地开发启动
 
 ```bash
-# 启动MySQL和Redis
-docker-compose up -d mysql redis
+# 1. 启动基础设施
+docker-compose up -d mysql redis nacos
 
-# 启动后端服务
-cd benefit-backend
-mvn spring-boot:run
+# 2. 启动微服务 (按顺序启动)
+cd benefit-user-service && mvn spring-boot:run &
+cd benefit-product-service && mvn spring-boot:run &
+cd benefit-project-service && mvn spring-boot:run &
+cd benefit-wechat-service && mvn spring-boot:run &
+cd benefit-order-service && mvn spring-boot:run &
+
+# 3. 启动网关服务
+cd benefit-mall-gateway && mvn spring-boot:run &
+cd benefit-backend && mvn spring-boot:run &
+
+# 4. 启动前端服务
+cd benefit-admin && npm install && npm run dev &
+cd benefit-frontend && npm install && npm run dev &
 ```
 
-### 3. 启动网关服务
-
-```bash
-# 启动商城网关
-cd benefit-mall-gateway
-mvn spring-boot:run
-```
-
-### 4. 启动前端服务
-
-```bash
-# 启动管理端
-cd benefit-admin
-npm install
-npm run dev
-
-# 启动商城端
-cd benefit-frontend
-npm install
-npm run dev
-```
-
-### 5. 访问应用
+### 访问应用
 
 - **管理端**: http://localhost:3002
 - **商城端**: http://localhost:3000
-- **网关服务**: http://localhost:8081
-- **后端服务**: http://localhost:8080
+- **Nacos控制台**: http://localhost:8848/nacos
+- **服务端口**: 详见上方服务端口分配表
 
 ## 服务说明
 
-### benefit-admin (管理端)
+### 前端服务
+
+#### benefit-admin (管理端)
 - **端口**: 3002
 - **技术**: Vue 3 + Element Plus
 - **功能**: 管理员后台管理界面
-- **模块**: 商品管理、分类管理、项目管理、订单管理
+- **调用**: benefit-backend (管理服务)
 
-### benefit-frontend (商城端)
+#### benefit-frontend (商城端)
 - **端口**: 3000
 - **技术**: Vue 3 + Vant
 - **功能**: 用户商城界面
-- **模块**: 商品浏览、购物车、订单管理、用户中心
+- **调用**: benefit-mall-gateway (商城网关)
 
-### benefit-mall-gateway (商城网关)
-- **端口**: 8081
-- **技术**: Spring Boot + WebFlux
+### 网关服务
+
+#### benefit-mall-gateway (商城网关)
+- **端口**: 8080 (HTTP) + 20883 (Dubbo)
+- **技术**: Spring Boot + WebFlux + Dubbo
 - **功能**: 为商城端提供统一API接口
-- **架构**: DDD领域驱动设计
-- **模块**: 分类、商品、搜索、购物车、支付、订单、地址、用户
+- **调用**: 通过Dubbo调用微服务集群
 
-### benefit-backend (后端服务)
-- **端口**: 8080
-- **技术**: Spring Boot + MyBatis Plus
-- **功能**: 核心业务逻辑和数据存储
-- **架构**: DDD领域驱动设计
-- **模块**: 用户、商品、订单、项目、微信集成
+#### benefit-backend (管理服务)
+- **端口**: 8086 (HTTP) + 20880 (Dubbo)
+- **技术**: Spring Boot + Dubbo
+- **功能**: 为管理端提供API接口
+- **调用**: 通过Dubbo调用微服务集群
+
+### 微服务集群
+
+#### benefit-user-service (用户服务)
+- **端口**: 8081 (HTTP) + 20881 (Dubbo)
+- **功能**: 用户管理、认证授权
+- **数据库**: MySQL + Redis
+
+#### benefit-product-service (商品服务)
+- **端口**: 8082 (HTTP) + 20882 (Dubbo)
+- **功能**: 商品管理、分类管理、库存管理
+- **数据库**: MySQL + Redis
+
+#### benefit-order-service (订单服务)
+- **端口**: 8083 (HTTP) + 20884 (Dubbo)
+- **功能**: 订单管理、支付处理
+- **依赖**: benefit-product-service
+
+#### benefit-project-service (项目服务)
+- **端口**: 8084 (HTTP) + 20885 (Dubbo)
+- **功能**: 项目管理、参与者管理
+- **数据库**: MySQL
+
+#### benefit-wechat-service (微信服务)
+- **端口**: 8085 (HTTP) + 20886 (Dubbo)
+- **功能**: 微信集成、消息推送
+- **数据库**: MySQL
 
 ## 部署说明
 

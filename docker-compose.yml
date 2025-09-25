@@ -32,6 +32,26 @@ services:
     volumes:
       - redis_data:/data
 
+  # Nacos注册中心
+  nacos:
+    image: nacos/nacos-server:v2.2.0
+    container_name: benefit-nacos
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+    environment:
+      - MODE=standalone
+      - SPRING_DATASOURCE_PLATFORM=mysql
+      - MYSQL_SERVICE_HOST=${MYSQL_HOST}
+      - MYSQL_SERVICE_PORT=3306
+      - MYSQL_SERVICE_DB_NAME=nacos
+      - MYSQL_SERVICE_USER=${MYSQL_USERNAME}
+      - MYSQL_SERVICE_PASSWORD=${MYSQL_PASSWORD}
+    volumes:
+      - nacos_data:/home/nacos/data
+    depends_on:
+      - mysql
+
   # 网关服务
   benefit-mall-gateway:
     build:
@@ -46,11 +66,12 @@ services:
       - REDIS_HOST=${REDIS_HOST}
       - JWT_SECRET=${JWT_SECRET}
       - JWT_EXPIRATION=${JWT_EXPIRATION}
-      - JWT_SECRET=${JWT_SECRET}
-      - JWT_EXPIRATION=${JWT_EXPIRATION}
+      - NACOS_HOST=${NACOS_HOST}
+      - NACOS_PORT=${NACOS_PORT}
     depends_on:
       - mysql
       - redis
+      - nacos
 
   # 用户服务
   benefit-user-service:
@@ -66,9 +87,12 @@ services:
       - REDIS_HOST=${REDIS_HOST}
       - JWT_SECRET=${JWT_SECRET}
       - JWT_EXPIRATION=${JWT_EXPIRATION}
+      - NACOS_HOST=${NACOS_HOST}
+      - NACOS_PORT=${NACOS_PORT}
     depends_on:
       - mysql
       - redis
+      - nacos
 
   # 商品服务
   benefit-product-service:
@@ -84,9 +108,12 @@ services:
       - REDIS_HOST=${REDIS_HOST}
       - JWT_SECRET=${JWT_SECRET}
       - JWT_EXPIRATION=${JWT_EXPIRATION}
+      - NACOS_HOST=${NACOS_HOST}
+      - NACOS_PORT=${NACOS_PORT}
     depends_on:
       - mysql
       - redis
+      - nacos
 
   # 订单服务
   benefit-order-service:
@@ -102,9 +129,12 @@ services:
       - REDIS_HOST=${REDIS_HOST}
       - JWT_SECRET=${JWT_SECRET}
       - JWT_EXPIRATION=${JWT_EXPIRATION}
+      - NACOS_HOST=${NACOS_HOST}
+      - NACOS_PORT=${NACOS_PORT}
     depends_on:
       - mysql
       - redis
+      - nacos
       - benefit-product-service
 
   # 项目服务
@@ -121,9 +151,12 @@ services:
       - REDIS_HOST=${REDIS_HOST}
       - JWT_SECRET=${JWT_SECRET}
       - JWT_EXPIRATION=${JWT_EXPIRATION}
+      - NACOS_HOST=${NACOS_HOST}
+      - NACOS_PORT=${NACOS_PORT}
     depends_on:
       - mysql
       - redis
+      - nacos
 
   # 微信服务
   benefit-wechat-service:
@@ -139,6 +172,8 @@ services:
       - REDIS_HOST=${REDIS_HOST}
       - JWT_SECRET=${JWT_SECRET}
       - JWT_EXPIRATION=${JWT_EXPIRATION}
+      - NACOS_HOST=${NACOS_HOST}
+      - NACOS_PORT=${NACOS_PORT}
       - WECHAT_APP_ID=${WECHAT_APP_ID}
       - WECHAT_APP_SECRET=${WECHAT_APP_SECRET}
       - WECHAT_MCH_ID=${WECHAT_MCH_ID}
@@ -146,6 +181,7 @@ services:
     depends_on:
       - mysql
       - redis
+      - nacos
 
   # 管理端服务
   benefit-backend:
@@ -161,9 +197,12 @@ services:
       - REDIS_HOST=${REDIS_HOST}
       - JWT_SECRET=${JWT_SECRET}
       - JWT_EXPIRATION=${JWT_EXPIRATION}
+      - NACOS_HOST=${NACOS_HOST}
+      - NACOS_PORT=${NACOS_PORT}
     depends_on:
       - mysql
       - redis
+      - nacos
 
   # H5前端服务
   frontend:
@@ -187,10 +226,11 @@ services:
     ports:
       - "${ADMIN_PORT}:80"  # 映射到宿主机3001端口
     environment:
-      - VITE_API_URL=http://localhost:${GATEWAY_PORT}/api
+      - VITE_API_URL=http://localhost:${ADMIN_SERVICE_PORT}/api
     depends_on:
-      - benefit-mall-gateway
+      - benefit-backend
 
 volumes:
   mysql_data:
   redis_data:
+  nacos_data:

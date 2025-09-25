@@ -16,7 +16,7 @@ export default defineConfig({
     port: 3002, // 管理后台端口
     proxy: {
       '/api': {
-        target: 'http://localhost:8080', // 代理到后端API
+        target: 'http://localhost:8086', // 代理到管理服务API
         changeOrigin: true,
         rewrite: (path) => path, // 保持原路径，因为后端已经有/api路径
         configure: (proxy, options) => {

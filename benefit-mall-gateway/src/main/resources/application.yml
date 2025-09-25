@@ -4,6 +4,8 @@ server:
 spring:
   application:
     name: benefit-mall-gateway
+  profiles:
+    include: dubbo
 
 gateway:
   backend:

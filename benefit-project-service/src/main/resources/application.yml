@@ -4,6 +4,8 @@ server:
 spring:
   application:
     name: benefit-project-service
+  profiles:
+    include: dubbo
   
   datasource:
     url: jdbc:mysql://localhost:3306/benefit_system?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai
