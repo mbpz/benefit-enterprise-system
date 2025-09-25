@@ -25,7 +25,6 @@
 
 #### 主要配置文件
 - `docker-compose.yml` - 基础配置，包含所有微服务和前端
-- `docker-compose-services.yml` - 微服务专用配置
 - `docker-compose-complete.yml` - 完整的生产环境配置（包含监控、日志等）
 
 #### 微服务Dockerfile
@@ -44,6 +43,7 @@
 ### 2. 删除的冗余文件
 
 - ❌ `benefit-mall-gateway/docker-compose.yml` - 已删除，使用主配置
+- ❌ `docker-compose-services.yml` - 已删除，与基础配置重复
 
 ### 3. 修复的配置问题
 
@@ -150,8 +150,8 @@ docker-compose up -d
 # 启动完整配置（包含监控、日志等）
 docker-compose -f docker-compose-complete.yml up -d
 
-# 启动仅微服务
-docker-compose -f docker-compose-services.yml up -d
+# 启动仅微服务（选择性启动）
+docker-compose up -d benefit-mall-gateway benefit-user-service benefit-product-service benefit-order-service benefit-project-service benefit-wechat-service benefit-backend
 ```
 
 ### 2. 构建特定服务
