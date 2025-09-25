@@ -14,14 +14,17 @@ NC='\033[0m' # No Color
 LOG_DIR="./logs"
 mkdir -p $LOG_DIR
 
-# 服务列表
+# 服务列表 - 按依赖关系排序启动
+# 1. 先启动微服务（无依赖）
+# 2. 再启动网关服务（依赖微服务）
+# 3. 最后启动管理服务（依赖微服务）
 SERVICES=(
-    "benefit-mall-gateway:8080"
     "benefit-user-service:8081"
     "benefit-product-service:8082"
     "benefit-order-service:8083"
     "benefit-project-service:8084"
     "benefit-wechat-service:8085"
+    "benefit-mall-gateway:8080"
     "benefit-backend:8086"
 )
 
@@ -58,13 +61,25 @@ start_service() {
         echo $pid > "../$LOG_DIR/$service_name.pid"
         echo -e "${GREEN}$service_name 服务已启动，PID: $pid，端口: $port${NC}"
         
-        # 等待服务启动，增加等待时间
+        # 等待服务启动，根据服务类型设置不同等待时间
         echo -e "${BLUE}等待 $service_name 服务启动...${NC}"
-        sleep 10
+        if [[ "$service_name" == *"gateway"* ]] || [[ "$service_name" == *"backend"* ]]; then
+            # 网关和管理服务需要更长时间启动
+            sleep 15
+        else
+            # 微服务启动时间较短
+            sleep 8
+        fi
         
         # 检查服务是否启动成功
         if lsof -Pi :$port -sTCP:LISTEN -t >/dev/null ; then
             echo -e "${GREEN}✓ $service_name 服务启动成功${NC}"
+            
+            # 对网关和管理服务进行健康检查
+            if [[ "$service_name" == *"gateway"* ]] || [[ "$service_name" == *"backend"* ]]; then
+                echo -e "${BLUE}对 $service_name 进行健康检查...${NC}"
+                health_check "$service_name" "$port"
+            fi
         else
             echo -e "${RED}✗ $service_name 服务启动失败${NC}"
             echo -e "${YELLOW}正在分析启动失败原因...${NC}"
@@ -79,6 +94,47 @@ start_service() {
     
     # 返回上级目录
     cd ..
+}
+
+# 健康检查函数
+health_check() {
+    local service_name=$1
+    local port=$2
+    local max_attempts=10
+    local attempt=1
+    
+    echo -e "${BLUE}等待 $service_name 服务完全启动...${NC}"
+    
+    while [ $attempt -le $max_attempts ]; do
+        echo -e "${YELLOW}健康检查尝试 $attempt/$max_attempts...${NC}"
+        
+        # 尝试访问服务的健康检查端点
+        if [[ "$service_name" == *"gateway"* ]]; then
+            # 商城网关健康检查
+            if curl -s -f "http://localhost:$port/mall-gateway/api/mall/health" >/dev/null 2>&1; then
+                echo -e "${GREEN}✓ $service_name 健康检查通过${NC}"
+                return 0
+            fi
+        elif [[ "$service_name" == *"backend"* ]]; then
+            # 管理服务健康检查
+            if curl -s -f "http://localhost:$port/api/admin/health" >/dev/null 2>&1; then
+                echo -e "${GREEN}✓ $service_name 健康检查通过${NC}"
+                return 0
+            fi
+        else
+            # 微服务健康检查
+            if curl -s -f "http://localhost:$port/actuator/health" >/dev/null 2>&1; then
+                echo -e "${GREEN}✓ $service_name 健康检查通过${NC}"
+                return 0
+            fi
+        fi
+        
+        sleep 3
+        attempt=$((attempt + 1))
+    done
+    
+    echo -e "${YELLOW}⚠ $service_name 健康检查超时，但服务可能仍在启动中${NC}"
+    return 1
 }
 
 # 分析启动失败原因
@@ -254,8 +310,25 @@ main() {
             done
             
             echo -e "${GREEN}=== 服务启动完成 ===${NC}"
-            echo -e "${BLUE}查看服务状态: $0 status${NC}"
-            echo -e "${BLUE}查看服务日志: $0 logs${NC}"
+            echo ""
+            echo -e "${BLUE}=== 前端访问地址 ===${NC}"
+            echo -e "${GREEN}管理端 (benefit-admin):${NC}"
+            echo -e "  访问地址: http://localhost:3002"
+            echo -e "  后端API: http://localhost:8086/api"
+            echo ""
+            echo -e "${GREEN}商城端 (benefit-frontend):${NC}"
+            echo -e "  访问地址: http://localhost:3000"
+            echo -e "  后端API: http://localhost:8080/api"
+            echo ""
+            echo -e "${BLUE}=== 服务管理命令 ===${NC}"
+            echo -e "  查看服务状态: $0 status"
+            echo -e "  查看服务日志: $0 logs"
+            echo -e "  停止所有服务: $0 stop"
+            echo -e "  重启所有服务: $0 restart"
+            echo ""
+            echo -e "${YELLOW}注意: 前端服务需要单独启动${NC}"
+            echo -e "  管理端: cd benefit-admin && npm run dev"
+            echo -e "  商城端: cd benefit-frontend && npm run dev"
             ;;
             
         "stop")

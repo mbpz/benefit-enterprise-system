@@ -1,7 +1,6 @@
 package com.company.benefit.modules.auth.infrastructure.controller;
 
 import com.company.benefit.shared.dto.ApiResponse;
-import com.company.benefit.shared.util.JwtUtil;
 import com.company.benefit.modules.auth.application.dto.AdminLoginRequest;
 import com.company.benefit.modules.auth.application.dto.AdminLoginResponse;
 import com.company.benefit.modules.auth.application.service.AdminAuthService;
