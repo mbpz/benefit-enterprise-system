@@ -1,0 +1,43 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: benefit-wechat-service
+  
+  datasource:
+    url: jdbc:mysql://localhost:3306/benefit_system?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  
+  redis:
+    host: localhost
+    port: 6379
+    database: 4
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: auto
+
+wechat:
+  app-id: your-wechat-app-id
+  app-secret: your-wechat-app-secret
+  mch-id: your-wechat-mch-id
+  mch-key: your-wechat-mch-key
+  notify-url: http://localhost:8085/api/wechat/pay/notify
+
+logging:
+  level:
+    com.company.benefit: debug
+  file:
+    name: ./logs/benefit-wechat-service.log
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

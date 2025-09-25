@@ -1,35 +1,20 @@
 server:
-  port: 8081
-  servlet:
-    context-path: /mall-gateway
+  port: 8080
 
 spring:
   application:
     name: benefit-mall-gateway
 
-# 网关配置
 gateway:
   backend:
     base-url: http://localhost:8080
-    connect-timeout: 5000
-    read-timeout: 10000
-    retry-count: 3
-    retry-interval: 1000
 
-# 日志配置
 logging:
   level:
     com.company.benefit.mall.gateway: DEBUG
-    org.springframework.web.reactive.function.client: DEBUG
-  pattern:
-    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
 
-# 管理端点配置
 management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
-  endpoint:
-    health:
-      show-details: when-authorized
+        include: health

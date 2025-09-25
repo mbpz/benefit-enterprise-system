@@ -1,11 +1,11 @@
 server:
-  port: 8080
+  port: 8086
   servlet:
     context-path: /api
 
 spring:
   application:
-    name: benefit-system
+    name: benefit-admin-service
   datasource:
     url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:benefit_system}?useUnicode=true&characterEncoding=utf8&useSSL=true&serverTimezone=Asia/Shanghai
     username: ${MYSQL_USERNAME:benefit_user}
@@ -23,7 +23,7 @@ spring:
     host: ${REDIS_HOST:localhost}
     port: ${REDIS_PORT:6379}
     password: ${REDIS_PASSWORD:}
-    database: 0
+    database: 5
     timeout: 5000ms
     lettuce:
       pool:
@@ -54,6 +54,6 @@ logging:
     console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
     file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
   file:
-    name: logs/benefit-system.log
+    name: /app/logs/benefit-admin-service.log
     max-size: 100MB
     max-history: 30

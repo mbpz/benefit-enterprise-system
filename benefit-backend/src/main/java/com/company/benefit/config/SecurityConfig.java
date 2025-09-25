@@ -26,7 +26,14 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
             .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             .and()
             .authorizeRequests()
-                .anyRequest().permitAll() // 临时允许所有请求
+                // 商城端接口 - 需要用户认证
+                .antMatchers("/api/mall/**").authenticated()
+                // 管理端接口 - 需要管理员权限
+                .antMatchers("/api/admin/**").hasRole("ADMIN")
+                // 内部服务接口 - 需要内部服务认证
+                .antMatchers("/api/internal/**").hasRole("INTERNAL")
+                // 其他接口 - 允许访问
+                .anyRequest().permitAll()
             .and()
             .httpBasic().disable()
             .formLogin().disable();

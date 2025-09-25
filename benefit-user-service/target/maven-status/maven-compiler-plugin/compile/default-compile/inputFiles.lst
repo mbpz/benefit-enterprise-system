@@ -1,0 +1,9 @@
+/Users/jinguo.zeng/aipywork/n2pjo0ddhf6/benefit-enterprise-system/benefit-user-service/src/main/java/com/company/benefit/user/application/dto/UserLoginRequest.java
+/Users/jinguo.zeng/aipywork/n2pjo0ddhf6/benefit-enterprise-system/benefit-user-service/src/main/java/com/company/benefit/user/application/service/impl/UserApplicationServiceImpl.java
+/Users/jinguo.zeng/aipywork/n2pjo0ddhf6/benefit-enterprise-system/benefit-user-service/src/main/java/com/company/benefit/user/application/service/UserApplicationService.java
+/Users/jinguo.zeng/aipywork/n2pjo0ddhf6/benefit-enterprise-system/benefit-user-service/src/main/java/com/company/benefit/user/domain/repository/UserRepository.java
+/Users/jinguo.zeng/aipywork/n2pjo0ddhf6/benefit-enterprise-system/benefit-user-service/src/main/java/com/company/benefit/user/domain/entity/User.java
+/Users/jinguo.zeng/aipywork/n2pjo0ddhf6/benefit-enterprise-system/benefit-user-service/src/main/java/com/company/benefit/user/UserServiceApplication.java
+/Users/jinguo.zeng/aipywork/n2pjo0ddhf6/benefit-enterprise-system/benefit-user-service/src/main/java/com/company/benefit/user/domain/entity/UserAddress.java
+/Users/jinguo.zeng/aipywork/n2pjo0ddhf6/benefit-enterprise-system/benefit-user-service/src/main/java/com/company/benefit/user/infrastructure/controller/UserController.java
+/Users/jinguo.zeng/aipywork/n2pjo0ddhf6/benefit-enterprise-system/benefit-user-service/src/main/java/com/company/benefit/user/application/dto/UserLoginResponse.java

@@ -1,0 +1,199 @@
+version: '3.8'
+
+services:
+  # MySQL数据库
+  mysql:
+    image: mysql:8.0
+    container_name: benefit-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: 123456
+      MYSQL_DATABASE: benefit_system
+      MYSQL_USER: benefit_user
+      MYSQL_PASSWORD: benefit_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./benefit-backend/sql:/docker-entrypoint-initdb.d
+    networks:
+      - benefit-network
+    restart: unless-stopped
+
+  # Redis缓存
+  redis:
+    image: redis:7-alpine
+    container_name: benefit-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - benefit-network
+    restart: unless-stopped
+
+  # 网关服务
+  benefit-mall-gateway:
+    build:
+      context: ./benefit-mall-gateway
+      dockerfile: Dockerfile
+    container_name: benefit-mall-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - MYSQL_HOST=mysql
+      - REDIS_HOST=redis
+    depends_on:
+      - mysql
+      - redis
+    networks:
+      - benefit-network
+    restart: unless-stopped
+
+  # 用户服务
+  benefit-user-service:
+    build:
+      context: ./benefit-user-service
+      dockerfile: Dockerfile
+    container_name: benefit-user-service
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - MYSQL_HOST=mysql
+      - REDIS_HOST=redis
+    depends_on:
+      - mysql
+      - redis
+    networks:
+      - benefit-network
+    restart: unless-stopped
+
+  # 商品服务
+  benefit-product-service:
+    build:
+      context: ./benefit-product-service
+      dockerfile: Dockerfile
+    container_name: benefit-product-service
+    ports:
+      - "8082:8082"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - MYSQL_HOST=mysql
+      - REDIS_HOST=redis
+    depends_on:
+      - mysql
+      - redis
+    networks:
+      - benefit-network
+    restart: unless-stopped
+
+  # 订单服务
+  benefit-order-service:
+    build:
+      context: ./benefit-order-service
+      dockerfile: Dockerfile
+    container_name: benefit-order-service
+    ports:
+      - "8083:8083"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - MYSQL_HOST=mysql
+      - REDIS_HOST=redis
+    depends_on:
+      - mysql
+      - redis
+      - benefit-product-service
+    networks:
+      - benefit-network
+    restart: unless-stopped
+
+  # 项目服务
+  benefit-project-service:
+    build:
+      context: ./benefit-project-service
+      dockerfile: Dockerfile
+    container_name: benefit-project-service
+    ports:
+      - "8084:8084"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - MYSQL_HOST=mysql
+      - REDIS_HOST=redis
+    depends_on:
+      - mysql
+      - redis
+    networks:
+      - benefit-network
+    restart: unless-stopped
+
+  # 微信服务
+  benefit-wechat-service:
+    build:
+      context: ./benefit-wechat-service
+      dockerfile: Dockerfile
+    container_name: benefit-wechat-service
+    ports:
+      - "8085:8085"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - MYSQL_HOST=mysql
+      - REDIS_HOST=redis
+      - WECHAT_APP_ID=${WECHAT_APP_ID}
+      - WECHAT_APP_SECRET=${WECHAT_APP_SECRET}
+      - WECHAT_MCH_ID=${WECHAT_MCH_ID}
+      - WECHAT_MCH_KEY=${WECHAT_MCH_KEY}
+    depends_on:
+      - mysql
+      - redis
+    networks:
+      - benefit-network
+    restart: unless-stopped
+
+  # 管理端服务
+  benefit-backend:
+    build:
+      context: ./benefit-backend
+      dockerfile: Dockerfile
+    container_name: benefit-backend
+    ports:
+      - "8086:8086"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - MYSQL_HOST=mysql
+      - REDIS_HOST=redis
+    depends_on:
+      - mysql
+      - redis
+    networks:
+      - benefit-network
+    restart: unless-stopped
+
+  # Nginx负载均衡
+  nginx:
+    image: nginx:alpine
+    container_name: benefit-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+    depends_on:
+      - benefit-mall-gateway
+      - benefit-user-service
+      - benefit-product-service
+      - benefit-order-service
+      - benefit-project-service
+      - benefit-wechat-service
+      - benefit-backend
+    networks:
+      - benefit-network
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
+  redis_data:
+
+networks:
+  benefit-network:
+    driver: bridge

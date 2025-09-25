@@ -7,3 +7,4 @@ benefit-frontend/package-lock.json
 benefit-frontend/package-lock.json
 benefit-backend/logs
 *.log
+logs

@@ -1,5 +1,16 @@
 
-# 本地运行 benefit-backend 服务
+# 管理端服务 (benefit-admin-service)
+
+## 服务概述
+
+`benefit-backend` 已重新定位为**管理端服务**，专门为管理端提供后台管理功能。
+
+## 服务功能
+
+- **购物车管理**: 购物车相关功能
+- **参与者管理**: 项目参与者管理
+- **网关功能**: 服务网关和路由
+- **管理端专用**: 管理端特有的业务逻辑
 
 ## 前置条件
 
@@ -25,8 +36,8 @@ java -jar target/benefit-backend-1.0.0.jar
 
 ## 访问地址
 
-- 后端服务: http://localhost:8080
-- API 文档: http://localhost:8080/swagger-ui.html (如果配置了 Swagger)
+- 管理端服务: http://localhost:8086
+- 健康检查: http://localhost:8086/actuator/health
 
 ## 配置说明
 

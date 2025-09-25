@@ -6,7 +6,7 @@ import com.company.benefit.modules.cart.application.dto.CartItemQueryRequest;
 import com.company.benefit.modules.cart.application.dto.CartItemUpdateRequest;
 import com.company.benefit.modules.cart.application.service.CartApplicationService;
 import com.company.benefit.modules.cart.domain.entity.CartItem;
-import com.company.benefit.modules.shared.application.dto.ApiResponse;
+import com.company.benefit.shared.dto.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
@@ -30,13 +30,8 @@ public class CartController {
      */
     @PostMapping("/list")
     public ApiResponse<List<CartItem>> getCartItems(@Valid @RequestBody CartItemQueryRequest request) {
-        try {
-            List<CartItem> cartItems = cartApplicationService.getCartItems(request);
-            return ApiResponse.success(cartItems);
-        } catch (Exception e) {
-            log.error("获取购物车列表失败: {}", e.getMessage(), e);
-            return ApiResponse.error("获取购物车列表失败: " + e.getMessage());
-        }
+        List<CartItem> cartItems = cartApplicationService.getCartItems(request);
+        return ApiResponse.success(cartItems);
     }
     
     /**
@@ -44,13 +39,8 @@ public class CartController {
      */
     @PostMapping("/add")
     public ApiResponse<CartItem> addToCart(@Valid @RequestBody CartItemCreateRequest request) {
-        try {
-            CartItem cartItem = cartApplicationService.addToCart(request);
-            return ApiResponse.success(cartItem);
-        } catch (Exception e) {
-            log.error("添加到购物车失败: {}", e.getMessage(), e);
-            return ApiResponse.error("添加到购物车失败: " + e.getMessage());
-        }
+        CartItem cartItem = cartApplicationService.addToCart(request);
+        return ApiResponse.success(cartItem);
     }
     
     /**
@@ -58,13 +48,8 @@ public class CartController {
      */
     @PostMapping("/update")
     public ApiResponse<CartItem> updateCartItem(@Valid @RequestBody CartItemUpdateRequest request) {
-        try {
-            CartItem cartItem = cartApplicationService.updateCartItem(request);
-            return ApiResponse.success(cartItem);
-        } catch (Exception e) {
-            log.error("更新购物车项失败: {}", e.getMessage(), e);
-            return ApiResponse.error("更新购物车项失败: " + e.getMessage());
-        }
+        CartItem cartItem = cartApplicationService.updateCartItem(request);
+        return ApiResponse.success(cartItem);
     }
     
     /**
@@ -72,13 +57,8 @@ public class CartController {
      */
     @PostMapping("/remove")
     public ApiResponse<Void> removeFromCart(@Valid @RequestBody CartItemDeleteRequest request) {
-        try {
-            cartApplicationService.removeFromCart(request);
-            return ApiResponse.success();
-        } catch (Exception e) {
-            log.error("从购物车删除失败: {}", e.getMessage(), e);
-            return ApiResponse.error("从购物车删除失败: " + e.getMessage());
-        }
+        cartApplicationService.removeFromCart(request);
+        return ApiResponse.success();
     }
     
     /**
@@ -86,13 +66,8 @@ public class CartController {
      */
     @PostMapping("/clear")
     public ApiResponse<Void> clearCart(@RequestBody ClearCartRequest request) {
-        try {
-            cartApplicationService.clearCart(request.getUserId());
-            return ApiResponse.success();
-        } catch (Exception e) {
-            log.error("清空购物车失败: {}", e.getMessage(), e);
-            return ApiResponse.error("清空购物车失败: " + e.getMessage());
-        }
+        cartApplicationService.clearCart(request.getUserId());
+        return ApiResponse.success();
     }
     
     /**

@@ -1,0 +1,6 @@
+com/company/benefit/product/domain/repository/ProductRepository.class
+com/company/benefit/product/application/service/impl/ProductApplicationServiceImpl.class
+com/company/benefit/product/ProductServiceApplication.class
+com/company/benefit/product/domain/entity/Product.class
+com/company/benefit/product/infrastructure/controller/ProductController.class
+com/company/benefit/product/application/service/ProductApplicationService.class

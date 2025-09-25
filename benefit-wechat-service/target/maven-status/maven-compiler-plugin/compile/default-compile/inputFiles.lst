@@ -1,0 +1,12 @@
+/Users/jinguo.zeng/aipywork/n2pjo0ddhf6/benefit-enterprise-system/benefit-wechat-service/src/main/java/com/company/benefit/wechat/domain/entity/WechatPayment.java
+/Users/jinguo.zeng/aipywork/n2pjo0ddhf6/benefit-enterprise-system/benefit-wechat-service/src/main/java/com/company/benefit/wechat/domain/repository/WechatPaymentRepository.java
+/Users/jinguo.zeng/aipywork/n2pjo0ddhf6/benefit-enterprise-system/benefit-wechat-service/src/main/java/com/company/benefit/wechat/domain/repository/WechatUserRepository.java
+/Users/jinguo.zeng/aipywork/n2pjo0ddhf6/benefit-enterprise-system/benefit-wechat-service/src/main/java/com/company/benefit/wechat/domain/entity/WechatUser.java
+/Users/jinguo.zeng/aipywork/n2pjo0ddhf6/benefit-enterprise-system/benefit-wechat-service/src/main/java/com/company/benefit/wechat/application/dto/WechatAuthRequest.java
+/Users/jinguo.zeng/aipywork/n2pjo0ddhf6/benefit-enterprise-system/benefit-wechat-service/src/main/java/com/company/benefit/wechat/application/dto/WechatPayRequest.java
+/Users/jinguo.zeng/aipywork/n2pjo0ddhf6/benefit-enterprise-system/benefit-wechat-service/src/main/java/com/company/benefit/wechat/application/service/WechatApplicationService.java
+/Users/jinguo.zeng/aipywork/n2pjo0ddhf6/benefit-enterprise-system/benefit-wechat-service/src/main/java/com/company/benefit/wechat/infrastructure/controller/WechatController.java
+/Users/jinguo.zeng/aipywork/n2pjo0ddhf6/benefit-enterprise-system/benefit-wechat-service/src/main/java/com/company/benefit/wechat/WechatServiceApplication.java
+/Users/jinguo.zeng/aipywork/n2pjo0ddhf6/benefit-enterprise-system/benefit-wechat-service/src/main/java/com/company/benefit/wechat/application/dto/WechatAuthResponse.java
+/Users/jinguo.zeng/aipywork/n2pjo0ddhf6/benefit-enterprise-system/benefit-wechat-service/src/main/java/com/company/benefit/wechat/application/dto/WechatPayResponse.java
+/Users/jinguo.zeng/aipywork/n2pjo0ddhf6/benefit-enterprise-system/benefit-wechat-service/src/main/java/com/company/benefit/wechat/application/service/impl/WechatApplicationServiceImpl.java
