@@ -12,3 +12,5 @@ benefit-mall-gateway/target
 benefit-shared/target
 benefit-mall-gateway/target
 benefit-shared/target
+benefit-user-service/target
+benefit-wechat-service/target
