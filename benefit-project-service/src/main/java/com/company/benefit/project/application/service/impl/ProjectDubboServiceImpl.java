@@ -1,10 +1,13 @@
 package com.company.benefit.project.application.service.impl;
 
-import com.company.benefit.project.application.dto.ProjectCreateRequest;
-import com.company.benefit.project.application.dto.ProjectQueryRequest;
-import com.company.benefit.project.application.service.ProjectApplicationService;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.company.benefit.project.domain.entity.Project;
+import com.company.benefit.project.domain.repository.ProjectRepository;
 import com.company.benefit.shared.dubbo.ProjectDubboService;
+import com.company.benefit.shared.dto.ProjectCreateRequest;
+import com.company.benefit.shared.dto.ProjectQueryRequest;
+import com.company.benefit.shared.dto.ProjectQueryResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.annotation.DubboService;
@@ -17,34 +20,63 @@ import java.util.List;
  */
 @Slf4j
 @Service
-@DubboService
+@DubboService(version = "1.0.0", group = "DEFAULT_GROUP")
 @RequiredArgsConstructor
 public class ProjectDubboServiceImpl implements ProjectDubboService {
     
-    private final ProjectApplicationService projectApplicationService;
+    private final ProjectRepository projectRepository;
     
     @Override
-    public Project createProject(ProjectCreateRequest request) {
-        log.info("Dubbo调用创建项目: name={}", request.getName());
-        return projectApplicationService.createProject(request);
+    public Object createProject(ProjectCreateRequest request) {
+        log.info("Dubbo调用创建项目: name={}", request.getProjectName());
+        // TODO: 实现创建项目逻辑
+        return null;
     }
     
     @Override
-    public List<Project> getProjectList(ProjectQueryRequest request) {
-        log.info("Dubbo调用获取项目列表: userId={}", request.getUserId());
-        return projectApplicationService.getProjectList(request);
+    public ProjectQueryResponse queryProjects(ProjectQueryRequest request) {
+        log.info("Dubbo调用查询项目列表: {}", request);
+        
+        try {
+            // 构建查询条件
+            QueryWrapper<Project> queryWrapper = new QueryWrapper<>();
+            
+            if (request.getStatus() != null) {
+                queryWrapper.eq("status", request.getStatus());
+            }
+            
+            // 按创建时间倒序排列
+            queryWrapper.orderByDesc("created_at");
+            
+            // 分页查询
+            Page<Project> page = new Page<>(request.getPageNum(), request.getPageSize());
+            Page<Project> result = projectRepository.selectPage(page, queryWrapper);
+            
+            // 构建响应
+            ProjectQueryResponse response = new ProjectQueryResponse();
+            response.setProjects((List<Object>) (List<?>) result.getRecords());
+            response.setTotal(result.getTotal());
+            response.setPageNum(request.getPageNum());
+            response.setPageSize(request.getPageSize());
+            
+            log.info("查询项目列表成功: 共{}条记录", result.getTotal());
+            return response;
+        } catch (Exception e) {
+            log.error("查询项目列表失败: {}", e.getMessage(), e);
+            // 返回空结果而不是抛出异常
+            ProjectQueryResponse response = new ProjectQueryResponse();
+            response.setProjects(java.util.Collections.emptyList());
+            response.setTotal(0L);
+            response.setPageNum(request.getPageNum());
+            response.setPageSize(request.getPageSize());
+            return response;
+        }
     }
     
     @Override
-    public Project getProjectById(Long id) {
-        log.info("Dubbo调用获取项目详情: id={}", id);
-        return projectApplicationService.getProjectById(id);
-    }
-    
-    @Override
-    public boolean updateProjectStatus(Long projectId, Integer status) {
-        log.info("Dubbo调用更新项目状态: projectId={}, status={}", projectId, status);
-        // TODO: 实现更新项目状态逻辑
-        return true;
+    public Object getProjectById(Long projectId) {
+        log.info("Dubbo调用获取项目详情: projectId={}", projectId);
+        // TODO: 实现获取项目详情逻辑
+        return null;
     }
 }

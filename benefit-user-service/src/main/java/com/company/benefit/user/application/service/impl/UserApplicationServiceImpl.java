@@ -35,36 +35,53 @@ public class UserApplicationServiceImpl implements UserApplicationService {
     public UserLoginResponse login(UserLoginRequest request) {
         log.info("用户登录: username={}", request.getUsername());
         
-        // 查找用户
-        User user = userRepository.findByUsername(request.getUsername());
-        if (user == null) {
-            throw new RuntimeException("用户不存在");
+        try {
+            // 查找用户
+            log.info("开始查找用户: username={}", request.getUsername());
+            User user = userRepository.findByUsername(request.getUsername());
+            if (user == null) {
+                log.error("用户不存在: username={}", request.getUsername());
+                throw new RuntimeException("用户不存在");
+            }
+            log.info("找到用户: userId={}, username={}, status={}", user.getId(), user.getUsername(), user.getStatus());
+            
+            // 验证密码
+            log.info("开始验证密码");
+            boolean passwordMatch = passwordEncoder.matches(request.getPassword(), user.getPassword());
+            log.info("密码验证结果: {}", passwordMatch);
+            if (!passwordMatch) {
+                log.error("密码错误: username={}", request.getUsername());
+                throw new RuntimeException("密码错误");
+            }
+            
+            // 检查用户状态
+            log.info("检查用户状态: status={}", user.getStatus());
+            if (user.getStatus() != 1) {
+                log.error("用户已被禁用: username={}, status={}", request.getUsername(), user.getStatus());
+                throw new RuntimeException("用户已被禁用");
+            }
+            
+            // 生成JWT Token
+            log.info("开始生成JWT Token");
+            String token = jwtUtil.generateToken(user.getId(), user.getUsername(), "USER");
+            log.info("JWT Token生成成功");
+            
+            // 构建响应
+            log.info("构建登录响应");
+            UserLoginResponse response = new UserLoginResponse();
+            response.setUserId(user.getId());
+            response.setUsername(user.getUsername());
+            response.setNickname(user.getRealName()); // 使用realName作为昵称
+            response.setAvatar(""); // 暂时为空
+            response.setAccessToken(token);
+            response.setExpiresIn(86400L);
+            
+            log.info("用户登录成功: userId={}, username={}", user.getId(), user.getUsername());
+            return response;
+        } catch (Exception e) {
+            log.error("用户登录失败: username={}, error={}", request.getUsername(), e.getMessage(), e);
+            throw e;
         }
-        
-        // 验证密码
-        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new RuntimeException("密码错误");
-        }
-        
-        // 检查用户状态
-        if (user.getStatus() != 1) {
-            throw new RuntimeException("用户已被禁用");
-        }
-        
-        // 生成JWT Token
-        String token = jwtUtil.generateToken(user.getId(), user.getUsername(), "USER");
-        
-        // 构建响应
-        UserLoginResponse response = new UserLoginResponse();
-        response.setUserId(user.getId());
-        response.setUsername(user.getUsername());
-        response.setNickname(user.getNickname());
-        response.setAvatar(user.getAvatar());
-        response.setAccessToken(token);
-        response.setExpiresIn(86400L);
-        
-        log.info("用户登录成功: userId={}, username={}", user.getId(), user.getUsername());
-        return response;
     }
     
     @Override

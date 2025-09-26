@@ -25,7 +25,7 @@ public class ProjectController {
      */
     @PostMapping("/list")
     public ApiResponse<List<Project>> getProjectList(
-            @RequestParam(required = false) String status,
+            @RequestParam(required = false) Integer status,
             @RequestParam(required = false) Long managerId,
             @RequestParam(defaultValue = "1") Integer pageNum,
             @RequestParam(defaultValue = "20") Integer pageSize) {

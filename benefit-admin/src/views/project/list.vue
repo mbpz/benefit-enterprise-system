@@ -144,7 +144,7 @@ const fetchProjects = async () => {
       status: searchForm.status
     }
     const res = await getProjectList(params)
-    projectList.value = res.data.records
+    projectList.value = res.data.projects
     pagination.total = res.data.total
   } catch (error) {
     ElMessage.error('获取项目列表失败：' + error.message)

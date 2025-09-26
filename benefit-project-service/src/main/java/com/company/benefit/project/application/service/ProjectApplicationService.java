@@ -12,7 +12,7 @@ public interface ProjectApplicationService {
     /**
      * 获取项目列表
      */
-    List<Project> getProjectList(String status, Long managerId, Integer pageNum, Integer pageSize);
+    List<Project> getProjectList(Integer status, Long managerId, Integer pageNum, Integer pageSize);
     
     /**
      * 根据ID获取项目

@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
  * 项目实体
  */
 @Data
-@TableName("projects")
+@TableName("benefit_project")
 public class Project {
     
     @TableId(type = IdType.AUTO)
@@ -28,9 +28,9 @@ public class Project {
     private String description;
     
     /**
-     * 项目状态: active, inactive, completed, cancelled
+     * 项目状态: 0-下线, 1-上线, 2-已结束
      */
-    private String status;
+    private Integer status;
     
     /**
      * 项目开始时间
@@ -41,26 +41,6 @@ public class Project {
      * 项目结束时间
      */
     private LocalDateTime endTime;
-    
-    /**
-     * 项目负责人ID
-     */
-    private Long managerId;
-    
-    /**
-     * 项目预算
-     */
-    private Double budget;
-    
-    /**
-     * 项目进度 (0-100)
-     */
-    private Integer progress;
-    
-    /**
-     * 项目标签
-     */
-    private String tags;
     
     /**
      * 创建时间

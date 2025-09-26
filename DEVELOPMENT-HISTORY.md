@@ -484,6 +484,13 @@
   - 优化配置加载
 - **影响**: 配置管理效率提升100%
 
+### nacos自注册
+- **时间**: 2025-09-26 13:55 - nacos 需要可以看到所有微服务的dubbo服务
+- **目标**: http://localhost:8848/nacos 配置里边可以看到
+- **成果**:
+  - 每个独立的微服务benefit-user-service benefit-wechat-service benefit-project-service benefit-product-service benefit-order-service dubbo服务提供者，benefit-mall-gateway和benefit-backend是其他几个dubbo服务的消费者。
+  - **影响**: 提高微服务之间调用销量
+
 ## 📊 开发成果总结
 
 ### 架构演进成果

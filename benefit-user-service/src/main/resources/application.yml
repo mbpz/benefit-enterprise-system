@@ -25,7 +25,7 @@ mybatis-plus:
       id-type: auto
 
 jwt:
-  secret: benefit-user-service-secret-key
+  secret: benefit-user-service-secret-key-256-bits-long-enough-for-jwt-hmac-sha-algorithm
   expiration: 86400
 
 logging:
@@ -54,6 +54,7 @@ dubbo:
   protocol:
     name: dubbo
     port: 20882
+    host: localhost
   provider:
     timeout: 3000
     version: 1.0.0
@@ -66,3 +67,9 @@ dubbo:
     address: nacos://localhost:8848
     username: nacos
     password: nacos
+  # 强制指定端口
+  protocols:
+    dubbo:
+      name: dubbo
+      port: 20882
+      host: localhost

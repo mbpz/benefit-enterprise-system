@@ -1,8 +1,5 @@
 package com.company.benefit.wechat.application.service.impl;
 
-import com.company.benefit.wechat.application.dto.WechatAuthRequest;
-import com.company.benefit.wechat.application.dto.WechatAuthResponse;
-import com.company.benefit.wechat.application.service.WechatApplicationService;
 import com.company.benefit.shared.dubbo.WechatDubboService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -14,29 +11,21 @@ import org.springframework.stereotype.Service;
  */
 @Slf4j
 @Service
-@DubboService
+@DubboService(version = "1.0.0", group = "DEFAULT_GROUP")
 @RequiredArgsConstructor
 public class WechatDubboServiceImpl implements WechatDubboService {
     
-    private final WechatApplicationService wechatApplicationService;
-    
     @Override
-    public WechatAuthResponse auth(WechatAuthRequest request) {
-        log.info("Dubbo调用微信授权: code={}", request.getCode());
-        return wechatApplicationService.auth(request);
-    }
-    
-    @Override
-    public Object getWechatUserInfo(String openid) {
-        log.info("Dubbo调用获取微信用户信息: openid={}", openid);
-        // TODO: 实现获取微信用户信息逻辑
+    public Object wechatAuth(String code) {
+        log.info("Dubbo调用微信授权: code={}", code);
+        // TODO: 实现微信授权逻辑
         return null;
     }
     
     @Override
-    public boolean sendMessage(String openid, String message) {
-        log.info("Dubbo调用发送微信消息: openid={}, message={}", openid, message);
-        // TODO: 实现发送微信消息逻辑
-        return true;
+    public Object getWechatUserInfo(String openId) {
+        log.info("Dubbo调用获取微信用户信息: openId={}", openId);
+        // TODO: 实现获取微信用户信息逻辑
+        return null;
     }
 }

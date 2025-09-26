@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
  * 用户实体
  */
 @Data
-@TableName("users")
+@TableName("admin_user")
 public class User {
     
     @TableId(type = IdType.AUTO)
@@ -28,34 +28,14 @@ public class User {
     private String password;
     
     /**
-     * 昵称
+     * 真实姓名
      */
-    private String nickname;
+    private String realName;
     
     /**
-     * 头像
+     * 角色
      */
-    private String avatar;
-    
-    /**
-     * 手机号
-     */
-    private String phone;
-    
-    /**
-     * 邮箱
-     */
-    private String email;
-    
-    /**
-     * 性别: male, female, unknown
-     */
-    private String gender;
-    
-    /**
-     * 生日
-     */
-    private String birthday;
+    private String role;
     
     /**
      * 状态: 0-禁用, 1-启用

@@ -3,12 +3,15 @@ package com.company.benefit.shared.dto;
 import lombok.Data;
 
 import javax.validation.constraints.NotBlank;
+import java.io.Serializable;
 
 /**
  * 用户登录请求
  */
 @Data
-public class UserLoginRequest {
+public class UserLoginRequest implements Serializable {
+    
+    private static final long serialVersionUID = 1L;
     
     /**
      * 用户名

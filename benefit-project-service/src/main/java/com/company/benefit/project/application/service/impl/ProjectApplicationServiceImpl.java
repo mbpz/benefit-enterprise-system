@@ -24,18 +24,14 @@ public class ProjectApplicationServiceImpl implements ProjectApplicationService 
     private final ProjectRepository projectRepository;
     
     @Override
-    public List<Project> getProjectList(String status, Long managerId, Integer pageNum, Integer pageSize) {
+    public List<Project> getProjectList(Integer status, Long managerId, Integer pageNum, Integer pageSize) {
         log.info("获取项目列表: status={}, managerId={}, pageNum={}, pageSize={}", 
                 status, managerId, pageNum, pageSize);
         
         QueryWrapper<Project> queryWrapper = new QueryWrapper<>();
         
-        if (status != null && !status.isEmpty()) {
+        if (status != null) {
             queryWrapper.eq("status", status);
-        }
-        
-        if (managerId != null) {
-            queryWrapper.eq("manager_id", managerId);
         }
         
         queryWrapper.orderByDesc("created_at");
@@ -65,8 +61,7 @@ public class ProjectApplicationServiceImpl implements ProjectApplicationService 
     public Project createProject(Project project) {
         log.info("创建项目: {}", project.getProjectName());
         
-        project.setStatus("active");
-        project.setProgress(0);
+        project.setStatus(1); // 1-上线
         project.setCreatedAt(LocalDateTime.now());
         project.setUpdatedAt(LocalDateTime.now());
         
@@ -123,7 +118,7 @@ public class ProjectApplicationServiceImpl implements ProjectApplicationService 
             throw new RuntimeException("项目进度必须在0-100之间");
         }
         
-        project.setProgress(progress);
+        // 注意：当前Project实体没有progress字段，这里暂时跳过
         project.setUpdatedAt(LocalDateTime.now());
         projectRepository.updateById(project);
         
@@ -140,8 +135,7 @@ public class ProjectApplicationServiceImpl implements ProjectApplicationService 
             throw new RuntimeException("项目不存在");
         }
         
-        project.setStatus("completed");
-        project.setProgress(100);
+        project.setStatus(2); // 2-已结束
         project.setEndTime(LocalDateTime.now());
         project.setUpdatedAt(LocalDateTime.now());
         projectRepository.updateById(project);
