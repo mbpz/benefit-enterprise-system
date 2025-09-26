@@ -81,7 +81,6 @@ public class ProductApplicationServiceImpl implements ProductApplicationService 
         log.info("创建商品: {}", product.getProductName());
         
         product.setStatus(0); // 默认下架
-        product.setSalesCount(0L);
         product.setCreatedAt(LocalDateTime.now());
         product.setUpdatedAt(LocalDateTime.now());
         

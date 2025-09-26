@@ -1,0 +1,52 @@
+package com.company.benefit.modules.product.infrastructure.controller;
+
+import com.company.benefit.modules.product.application.dto.ProductQueryRequest;
+import com.company.benefit.modules.product.application.service.ProductApplicationService;
+import com.company.benefit.shared.dto.ApiResponse;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.*;
+
+import javax.validation.Valid;
+
+/**
+ * 商品管理控制器
+ */
+@Slf4j
+@RestController
+@RequestMapping("/api/products")
+@RequiredArgsConstructor
+public class ProductController {
+
+    private final ProductApplicationService productApplicationService;
+
+    /**
+     * 查询商品列表
+     */
+    @PostMapping("/list")
+    public ApiResponse<Object> getProductList(@Valid @RequestBody ProductQueryRequest request) {
+        log.info("查询商品列表请求: {}", request);
+        try {
+            Object result = productApplicationService.queryProducts(request);
+            return ApiResponse.success(result);
+        } catch (Exception e) {
+            log.error("查询商品列表失败: {}", e.getMessage(), e);
+            return ApiResponse.error("查询商品列表失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 获取商品详情
+     */
+    @PostMapping("/detail")
+    public ApiResponse<Object> getProductDetail(@RequestBody Long productId) {
+        log.info("获取商品详情请求: productId={}", productId);
+        try {
+            Object result = productApplicationService.getProductById(productId);
+            return ApiResponse.success(result);
+        } catch (Exception e) {
+            log.error("获取商品详情失败: {}", e.getMessage(), e);
+            return ApiResponse.error("获取商品详情失败: " + e.getMessage());
+        }
+    }
+}

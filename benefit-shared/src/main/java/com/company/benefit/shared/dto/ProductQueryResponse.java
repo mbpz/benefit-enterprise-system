@@ -1,16 +1,20 @@
 package com.company.benefit.shared.dto;
 
 import lombok.Data;
+
+import java.io.Serializable;
 import java.util.List;
 
 /**
- * 产品查询响应DTO
+ * 商品查询响应DTO
  */
 @Data
-public class ProductQueryResponse {
+public class ProductQueryResponse implements Serializable {
+    
+    private static final long serialVersionUID = 1L;
     
     /**
-     * 产品列表
+     * 商品列表
      */
     private List<Object> products;
     

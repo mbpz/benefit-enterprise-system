@@ -259,7 +259,7 @@ const fetchProducts = async () => {
       status: searchForm.status
     }
     const res = await getProductList(params)
-    productList.value = res.data.records
+    productList.value = res.data.products
     pagination.total = res.data.total
   } catch (error) {
     ElMessage.error('获取商品列表失败：' + (error.message || '网络错误'))

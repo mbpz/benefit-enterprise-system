@@ -1,5 +1,9 @@
 package com.company.benefit.product.application.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.company.benefit.product.domain.entity.Product;
+import com.company.benefit.product.domain.repository.ProductRepository;
 import com.company.benefit.shared.dubbo.ProductDubboService;
 import com.company.benefit.shared.dto.ProductQueryRequest;
 import com.company.benefit.shared.dto.ProductQueryResponse;
@@ -7,6 +11,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 /**
  * 商品服务Dubbo实现
@@ -17,18 +23,54 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class ProductDubboServiceImpl implements ProductDubboService {
     
+    private final ProductRepository productRepository;
+    
     @Override
     public ProductQueryResponse queryProducts(ProductQueryRequest request) {
         log.info("Dubbo调用查询产品列表: {}", request);
         
-        // 创建响应对象
-        ProductQueryResponse response = new ProductQueryResponse();
-        response.setProducts(java.util.Collections.emptyList());
-        response.setTotal(0L);
-        response.setPageNum(request.getPageNum());
-        response.setPageSize(request.getPageSize());
-        
-        return response;
+        try {
+            // 构建查询条件
+            QueryWrapper<Product> queryWrapper = new QueryWrapper<>();
+            
+            if (request.getProductName() != null && !request.getProductName().trim().isEmpty()) {
+                queryWrapper.like("product_name", request.getProductName());
+            }
+            
+            if (request.getStatus() != null) {
+                queryWrapper.eq("status", request.getStatus());
+            }
+            
+            if (request.getCategoryId() != null) {
+                queryWrapper.eq("category_id", request.getCategoryId());
+            }
+            
+            // 按创建时间倒序排列
+            queryWrapper.orderByDesc("created_at");
+            
+            // 分页查询
+            Page<Product> page = new Page<>(request.getPageNum(), request.getPageSize());
+            Page<Product> result = productRepository.selectPage(page, queryWrapper);
+            
+            // 构建响应
+            ProductQueryResponse response = new ProductQueryResponse();
+            response.setProducts(new java.util.ArrayList<>(result.getRecords()));
+            response.setTotal(result.getTotal());
+            response.setPageNum(request.getPageNum());
+            response.setPageSize(request.getPageSize());
+            
+            log.info("查询产品列表成功: 共{}条记录", result.getTotal());
+            return response;
+        } catch (Exception e) {
+            log.error("查询产品列表失败: {}", e.getMessage(), e);
+            // 返回空结果而不是抛出异常
+            ProductQueryResponse response = new ProductQueryResponse();
+            response.setProducts(java.util.Collections.emptyList());
+            response.setTotal(0L);
+            response.setPageNum(request.getPageNum());
+            response.setPageSize(request.getPageSize());
+            return response;
+        }
     }
     
     @Override
