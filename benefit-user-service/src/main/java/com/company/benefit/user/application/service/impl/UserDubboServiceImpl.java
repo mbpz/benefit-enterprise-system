@@ -1,8 +1,8 @@
 package com.company.benefit.user.application.service.impl;
 
 import com.company.benefit.shared.dubbo.UserDubboService;
-import com.company.benefit.user.application.dto.UserLoginRequest;
-import com.company.benefit.user.application.dto.UserLoginResponse;
+import com.company.benefit.shared.dto.UserLoginRequest;
+import com.company.benefit.shared.dto.UserLoginResponse;
 import com.company.benefit.user.application.service.UserApplicationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service;
  */
 @Slf4j
 @Service
-@DubboService
+@DubboService(version = "1.0.0", group = "DEFAULT_GROUP")
 @RequiredArgsConstructor
 public class UserDubboServiceImpl implements UserDubboService {
     
@@ -22,8 +22,28 @@ public class UserDubboServiceImpl implements UserDubboService {
     
     @Override
     public UserLoginResponse login(UserLoginRequest request) {
-        log.info("Dubbo调用用户登录: username={}", request.getUsername());
-        return userApplicationService.login(request);
+        log.info("Dubbo调用用户登录: username={}, source={}", request.getUsername(), request.getSource());
+        
+        // 转换为内部DTO
+        com.company.benefit.user.application.dto.UserLoginRequest internalRequest = 
+            new com.company.benefit.user.application.dto.UserLoginRequest();
+        internalRequest.setUsername(request.getUsername());
+        internalRequest.setPassword(request.getPassword());
+        internalRequest.setSource(request.getSource());
+        
+        // 调用内部服务
+        com.company.benefit.user.application.dto.UserLoginResponse internalResponse = 
+            userApplicationService.login(internalRequest);
+        
+        // 转换为共享DTO
+        UserLoginResponse response = new UserLoginResponse();
+        response.setToken(internalResponse.getAccessToken());
+        response.setUsername(internalResponse.getUsername());
+        response.setUserId(internalResponse.getUserId());
+        response.setRole("user"); // 默认角色
+        response.setSource(request.getSource());
+        
+        return response;
     }
     
     @Override

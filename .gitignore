@@ -14,3 +14,4 @@ benefit-wechat-service/target
 benefit-order-service/target
 benefit-product-service/target
 benefit-project-service/target
+.DS_Store

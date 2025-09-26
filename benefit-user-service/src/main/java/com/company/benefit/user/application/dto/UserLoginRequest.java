@@ -21,4 +21,9 @@ public class UserLoginRequest {
      */
     @NotBlank(message = "密码不能为空")
     private String password;
+    
+    /**
+     * 登录来源 (admin/mall)
+     */
+    private String source;
 }

@@ -74,3 +74,19 @@ management:
     export:
       prometheus:
         enabled: true
+
+# Dubbo配置 - 生产环境
+dubbo:
+  application:
+    name: benefit-product-service
+  registry:
+    address: nacos://${NACOS_HOST:localhost}:${NACOS_PORT:8848}
+    username: ${NACOS_USERNAME:nacos}
+    password: ${NACOS_PASSWORD:nacos}
+  protocol:
+    name: dubbo
+    port: ${DUBBO_PORT:20884}
+  provider:
+    timeout: ${DUBBO_TIMEOUT:3000}
+    version: ${DUBBO_VERSION:1.0.0}
+    group: ${DUBBO_GROUP:DEFAULT_GROUP}
