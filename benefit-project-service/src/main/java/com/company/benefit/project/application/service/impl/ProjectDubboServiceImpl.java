@@ -29,8 +29,29 @@ public class ProjectDubboServiceImpl implements ProjectDubboService {
     @Override
     public Object createProject(ProjectCreateRequest request) {
         log.info("Dubbo调用创建项目: name={}", request.getProjectName());
-        // TODO: 实现创建项目逻辑
-        return null;
+        
+        try {
+            // 创建项目实体
+            Project project = new Project();
+            project.setProjectName(request.getProjectName());
+            project.setDescription(request.getDescription());
+            project.setStatus(1); // 1-上线
+            // 解析时间格式 "yyyy-MM-dd HH:mm:ss"
+            java.time.format.DateTimeFormatter formatter = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+            project.setStartTime(java.time.LocalDateTime.parse(request.getStartTime(), formatter));
+            project.setEndTime(java.time.LocalDateTime.parse(request.getEndTime(), formatter));
+            project.setCreatedAt(java.time.LocalDateTime.now());
+            project.setUpdatedAt(java.time.LocalDateTime.now());
+            
+            // 保存项目
+            projectRepository.insert(project);
+            
+            log.info("创建项目成功: projectId={}, projectName={}", project.getId(), project.getProjectName());
+            return project;
+        } catch (Exception e) {
+            log.error("创建项目失败: {}", e.getMessage(), e);
+            throw new RuntimeException("创建项目失败: " + e.getMessage());
+        }
     }
     
     @Override
@@ -54,7 +75,7 @@ public class ProjectDubboServiceImpl implements ProjectDubboService {
             
             // 构建响应
             ProjectQueryResponse response = new ProjectQueryResponse();
-            response.setProjects((List<Object>) (List<?>) result.getRecords());
+            response.setProjects(new java.util.ArrayList<>(result.getRecords()));
             response.setTotal(result.getTotal());
             response.setPageNum(request.getPageNum());
             response.setPageSize(request.getPageSize());

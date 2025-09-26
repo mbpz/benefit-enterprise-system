@@ -65,7 +65,7 @@
                   v-model="projectForm.description"
                   type="textarea"
                   placeholder="请输入项目描述信息"
-                  rows="4"
+                  :rows="4"
                   maxlength="500"
                   show-word-limit
                 />
@@ -224,22 +224,13 @@ const submitForm = async () => {
 }
 
 // 处理分类选择
-const handleCategoryCheck = (checkedNodes) => {
-  // 提取所有选中的分类ID（只包含末级分类）
-  const getCheckedIds = (nodes) => {
-    let ids = []
-    nodes.forEach(node => {
-      if (node.checked && !node.children) {
-        ids.push(node.id)
-      }
-      if (node.children && node.children.length) {
-        ids = [...ids, ...getCheckedIds(node.children)]
-      }
-    })
-    return ids
-  }
+const handleCategoryCheck = (data, checkedInfo) => {
+  // 使用 Tree 组件的 getCheckedKeys 方法获取选中的节点ID
+  const checkedKeys = checkedInfo.checkedKeys
+  const halfCheckedKeys = checkedInfo.halfCheckedKeys
   
-  projectForm.categoryIds = getCheckedIds(checkedNodes)
+  // 只获取完全选中的节点（不包括半选中的父节点）
+  projectForm.categoryIds = checkedKeys.filter(key => !halfCheckedKeys.includes(key))
 }
 
 // 日期禁用规则
@@ -255,7 +246,7 @@ const disabledDate = (time) => {
 }
 
 // 默认结束时间（23:59:59）
-const defaultEndTime = ref('23:59:59')
+const defaultEndTime = ref(new Date(2000, 0, 1, 23, 59, 59))
 
 // 页面加载时初始化
 onMounted(async () => {

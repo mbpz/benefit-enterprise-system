@@ -1,5 +1,6 @@
 package com.company.benefit.modules.project.infrastructure.controller;
 
+import com.company.benefit.modules.project.application.dto.ProjectCreateRequest;
 import com.company.benefit.modules.project.application.dto.ProjectQueryRequest;
 import com.company.benefit.modules.project.application.service.ProjectApplicationService;
 import com.company.benefit.shared.dto.ApiResponse;
@@ -32,6 +33,21 @@ public class ProjectController {
         } catch (Exception e) {
             log.error("查询项目列表失败: {}", e.getMessage(), e);
             return ApiResponse.error("查询项目列表失败: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * 创建项目
+     */
+    @PostMapping("/create")
+    public ApiResponse<Object> createProject(@Valid @RequestBody ProjectCreateRequest request) {
+        log.info("创建项目请求: {}", request);
+        try {
+            Object result = projectApplicationService.createProject(request);
+            return ApiResponse.success(result);
+        } catch (Exception e) {
+            log.error("创建项目失败: {}", e.getMessage(), e);
+            return ApiResponse.error("创建项目失败: " + e.getMessage());
         }
     }
 }
