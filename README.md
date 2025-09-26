@@ -86,7 +86,7 @@ benefit-enterprise-system/
 
 ### 微服务技术
 - **Dubbo 3.0.9** - 高性能RPC框架
-- **Nacos 2.2.0** - 服务注册与发现
+- **Nacos 2.5.1** - 服务注册与发现
 - **Spring Cloud** - 微服务治理
 - **Docker** - 容器化部署
 
