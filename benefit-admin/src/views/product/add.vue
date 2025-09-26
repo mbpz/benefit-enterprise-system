@@ -131,7 +131,7 @@
               v-model="productForm.description"
               type="textarea"
               placeholder="请输入商品详细描述"
-              rows="6"
+              :rows="6"
               maxlength="2000"
               show-word-limit
             />
@@ -141,7 +141,7 @@
               v-model="productForm.specification"
               type="textarea"
               placeholder="请输入规格参数(选填)"
-              rows="4"
+              :rows="4"
               maxlength="1000"
               show-word-limit
             />
@@ -182,9 +182,9 @@ const productForm = reactive({
   productName: '',
   categoryId: [], // 级联选择的分类ID
   categoryName: '',
-  price: null,
-  originalPrice: null,
-  stock: 0,
+  price: '',
+  originalPrice: '',
+  stock: '',
   unit: '',
   status: 1, // 默认上架
   imageUrl: '',
@@ -206,14 +206,34 @@ const formRules = reactive({
   ],
   price: [
     { required: true, message: '请输入销售单价', trigger: 'blur' },
-    { type: 'number', min: 0.01, message: '单价必须大于0', trigger: 'blur' }
+    { 
+      validator: (rule, value, callback) => {
+        const num = parseFloat(value)
+        if (isNaN(num) || num <= 0) {
+          callback(new Error('单价必须大于0'))
+        } else {
+          callback()
+        }
+      }, 
+      trigger: 'blur' 
+    }
   ],
   unit: [
     { required: true, message: '请输入计量单位', trigger: 'blur' }
   ],
   stock: [
     { required: true, message: '请输入库存数量', trigger: 'blur' },
-    { type: 'number', min: 0, message: '库存不能小于0', trigger: 'blur' }
+    { 
+      validator: (rule, value, callback) => {
+        const num = parseInt(value)
+        if (isNaN(num) || num < 0) {
+          callback(new Error('库存不能小于0'))
+        } else {
+          callback()
+        }
+      }, 
+      trigger: 'blur' 
+    }
   ]
 })
 
@@ -245,9 +265,9 @@ const fetchProductDetail = async () => {
     productForm.id = product.id
     productForm.productCode = product.productCode
     productForm.productName = product.productName
-    productForm.price = product.price
-    productForm.originalPrice = product.originalPrice
-    productForm.stock = product.stock
+    productForm.price = product.price ? product.price.toString() : ''
+    productForm.originalPrice = product.originalPrice ? product.originalPrice.toString() : ''
+    productForm.stock = product.stock ? product.stock.toString() : ''
     productForm.unit = product.unit
     productForm.status = product.status
     productForm.imageUrl = product.imageUrl
@@ -320,9 +340,9 @@ const submitForm = async () => {
     productName: productForm.productName,
     productCode: productForm.productCode,
     categoryId: productForm.categoryId[productForm.categoryId.length - 1], // 取末级分类ID
-    price: productForm.price,
-    originalPrice: productForm.originalPrice,
-    stock: productForm.stock,
+    price: parseFloat(productForm.price) || 0,
+    originalPrice: parseFloat(productForm.originalPrice) || 0,
+    stock: parseInt(productForm.stock) || 0,
     unit: productForm.unit,
     status: productForm.status,
     imageUrl: productForm.imageUrl,

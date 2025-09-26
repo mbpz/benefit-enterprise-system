@@ -1,0 +1,6 @@
+Manifest-Version: 1.0
+Implementation-Title: benefit-backend
+Implementation-Version: 1.0.0
+Build-Jdk-Spec: 1.8
+Created-By: Maven JAR Plugin 3.2.2
+

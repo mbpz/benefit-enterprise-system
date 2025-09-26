@@ -1,5 +1,10 @@
 server:
   port: 8086
+  tomcat:
+    connection-timeout: 20000
+    max-connections: 10000
+    max-threads: 200
+    min-spare-threads: 10
 
 spring:
   application:

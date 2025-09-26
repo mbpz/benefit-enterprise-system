@@ -50,6 +50,12 @@ management:
       exposure:
         include: health
 
+# 文件上传配置
+file:
+  upload:
+    path: ./uploads
+    url-prefix: http://localhost:8082/upload
+
 # Dubbo配置
 dubbo:
   application:
