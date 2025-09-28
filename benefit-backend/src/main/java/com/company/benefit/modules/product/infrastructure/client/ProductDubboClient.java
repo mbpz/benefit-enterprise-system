@@ -3,6 +3,7 @@ package com.company.benefit.modules.product.infrastructure.client;
 import com.company.benefit.shared.dubbo.ProductDubboService;
 import com.company.benefit.shared.dto.ProductQueryRequest;
 import com.company.benefit.shared.dto.ProductQueryResponse;
+import com.company.benefit.shared.dto.ProductCreateRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.stereotype.Component;
@@ -31,5 +32,13 @@ public class ProductDubboClient {
     public Object getProductById(Long productId) {
         log.info("调用商品服务获取商品详情: productId={}", productId);
         return productDubboService.getProductById(productId);
+    }
+    
+    /**
+     * 调用商品创建服务
+     */
+    public Object createProduct(ProductCreateRequest request) {
+        log.info("调用商品服务创建商品: {}", request);
+        return productDubboService.createProduct(request);
     }
 }

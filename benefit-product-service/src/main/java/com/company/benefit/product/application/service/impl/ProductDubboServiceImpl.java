@@ -7,12 +7,13 @@ import com.company.benefit.product.domain.repository.ProductRepository;
 import com.company.benefit.shared.dubbo.ProductDubboService;
 import com.company.benefit.shared.dto.ProductQueryRequest;
 import com.company.benefit.shared.dto.ProductQueryResponse;
+import com.company.benefit.shared.dto.ProductCreateRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import java.time.LocalDateTime;
 
 /**
  * 商品服务Dubbo实现
@@ -78,5 +79,45 @@ public class ProductDubboServiceImpl implements ProductDubboService {
         log.info("Dubbo调用获取产品详情: productId={}", productId);
         // TODO: 实现获取产品详情逻辑
         return null;
+    }
+    
+    @Override
+    public Object createProduct(ProductCreateRequest request) {
+        log.info("Dubbo调用创建产品: {}", request);
+        
+        try {
+            // 检查商品编码是否已存在
+            QueryWrapper<Product> queryWrapper = new QueryWrapper<>();
+            queryWrapper.eq("product_code", request.getProductCode());
+            Product existingProduct = productRepository.selectOne(queryWrapper);
+            if (existingProduct != null) {
+                throw new RuntimeException("商品编码已存在: " + request.getProductCode());
+            }
+            
+            // 创建商品实体
+            Product product = new Product();
+            product.setProductName(request.getProductName());
+            product.setProductCode(request.getProductCode());
+            product.setCategoryId(request.getCategoryId());
+            product.setPrice(request.getPrice());
+            product.setOriginalPrice(request.getOriginalPrice());
+            product.setStock(request.getStock());
+            product.setUnit(request.getUnit());
+            product.setStatus(request.getStatus());
+            product.setImageUrl(request.getImageUrl());
+            product.setDescription(request.getDescription());
+            product.setSpecification(request.getSpecification());
+            product.setCreatedAt(LocalDateTime.now());
+            product.setUpdatedAt(LocalDateTime.now());
+            
+            // 保存到数据库
+            productRepository.insert(product);
+            
+            log.info("创建产品成功: id={}, name={}", product.getId(), product.getProductName());
+            return product;
+        } catch (Exception e) {
+            log.error("创建产品失败: {}", e.getMessage(), e);
+            throw new RuntimeException("创建产品失败: " + e.getMessage());
+        }
     }
 }

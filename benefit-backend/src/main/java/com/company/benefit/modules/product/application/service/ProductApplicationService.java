@@ -1,6 +1,7 @@
 package com.company.benefit.modules.product.application.service;
 
 import com.company.benefit.modules.product.application.dto.ProductQueryRequest;
+import com.company.benefit.modules.product.application.dto.ProductCreateRequest;
 
 /**
  * 商品应用服务接口
@@ -16,4 +17,9 @@ public interface ProductApplicationService {
      * 根据ID获取商品详情
      */
     Object getProductById(Long productId);
+    
+    /**
+     * 创建商品
+     */
+    Object createProduct(ProductCreateRequest request);
 }

@@ -27,6 +27,11 @@ public class Product implements Serializable {
     private String productName;
     
     /**
+     * 商品编码
+     */
+    private String productCode;
+    
+    /**
      * 商品描述
      */
     private String description;
@@ -52,6 +57,11 @@ public class Product implements Serializable {
     private Integer stock;
     
     /**
+     * 计量单位
+     */
+    private String unit;
+    
+    /**
      * 商品图片
      */
     private String imageUrl;
@@ -60,6 +70,11 @@ public class Product implements Serializable {
      * 商品状态: 0-下架, 1-上架
      */
     private Integer status;
+    
+    /**
+     * 规格参数
+     */
+    private String specification;
     
     /**
      * 创建时间

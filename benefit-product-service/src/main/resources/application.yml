@@ -54,7 +54,7 @@ management:
 file:
   upload:
     path: ./uploads
-    url-prefix: http://localhost:8082/upload
+    url-prefix: http://localhost:8086/upload
 
 # Dubbo配置
 dubbo:

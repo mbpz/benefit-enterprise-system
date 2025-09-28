@@ -32,18 +32,22 @@ CREATE TABLE `product_category` (
 CREATE TABLE `product` (
   `id` BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
   `product_name` VARCHAR(100) NOT NULL COMMENT '商品名称',
+  `product_code` VARCHAR(50) NOT NULL UNIQUE COMMENT '商品编码',
   `category_id` BIGINT NOT NULL COMMENT '所属分类ID',
   `price` DECIMAL(10,2) NOT NULL COMMENT '价格(元)',
   `original_price` DECIMAL(10,2) COMMENT '原价(元)',
   `stock` INT NOT NULL DEFAULT 0 COMMENT '库存数量',
+  `unit` VARCHAR(20) NOT NULL COMMENT '计量单位',
   `image_url` VARCHAR(500) COMMENT '商品图片URL',
   `description` TEXT COMMENT '商品描述',
+  `specification` TEXT COMMENT '规格参数',
   `status` TINYINT DEFAULT 1 COMMENT '状态: 0-下架, 1-上架',
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   FOREIGN KEY (category_id) REFERENCES product_category(id),
   INDEX idx_category_status (category_id, status),
-  INDEX idx_status (status)
+  INDEX idx_status (status),
+  INDEX idx_product_code (product_code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='商品表';
 
 -- 福利项目商品关联表
@@ -131,3 +135,18 @@ CREATE TABLE `order_item` (
   FOREIGN KEY (order_id) REFERENCES `order`(id),
   FOREIGN KEY (product_id) REFERENCES product(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='订单商品明细表';
+
+-- ===========================================
+-- 数据库升级脚本 - 为商品表添加新列
+-- ===========================================
+
+-- 为商品表添加新列
+ALTER TABLE `product` 
+ADD COLUMN `product_code` VARCHAR(50) COMMENT '商品编码' AFTER `product_name`,
+ADD COLUMN `unit` VARCHAR(20) COMMENT '计量单位' AFTER `stock`,
+ADD COLUMN `specification` TEXT COMMENT '规格参数' AFTER `description`;
+
+-- 为新列添加索引
+ALTER TABLE `product` 
+ADD INDEX idx_product_code (product_code),
+ADD INDEX idx_status (status);

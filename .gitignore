@@ -15,3 +15,4 @@ benefit-order-service/target
 benefit-product-service/target
 benefit-project-service/target
 .DS_Store
+benefit-product-service/uploads

@@ -1,6 +1,7 @@
 package com.company.benefit.modules.product.application.service.impl;
 
 import com.company.benefit.modules.product.application.dto.ProductQueryRequest;
+import com.company.benefit.modules.product.application.dto.ProductCreateRequest;
 import com.company.benefit.modules.product.application.service.ProductApplicationService;
 import com.company.benefit.modules.product.infrastructure.client.ProductDubboClient;
 import lombok.RequiredArgsConstructor;
@@ -54,6 +55,33 @@ public class ProductApplicationServiceImpl implements ProductApplicationService 
         } catch (Exception e) {
             log.error("获取商品详情失败: {}", e.getMessage(), e);
             throw new RuntimeException("获取商品详情失败: " + e.getMessage());
+        }
+    }
+    
+    @Override
+    public Object createProduct(ProductCreateRequest request) {
+        log.info("创建商品: {}", request);
+
+        try {
+            // 转换为共享DTO
+            com.company.benefit.shared.dto.ProductCreateRequest sharedRequest = new com.company.benefit.shared.dto.ProductCreateRequest();
+            sharedRequest.setProductName(request.getProductName());
+            sharedRequest.setProductCode(request.getProductCode());
+            sharedRequest.setCategoryId(request.getCategoryId());
+            sharedRequest.setPrice(request.getPrice());
+            sharedRequest.setOriginalPrice(request.getOriginalPrice());
+            sharedRequest.setStock(request.getStock());
+            sharedRequest.setUnit(request.getUnit());
+            sharedRequest.setStatus(request.getStatus());
+            sharedRequest.setImageUrl(request.getImageUrl());
+            sharedRequest.setDescription(request.getDescription());
+            sharedRequest.setSpecification(request.getSpecification());
+
+            // 调用商品服务
+            return productDubboClient.createProduct(sharedRequest);
+        } catch (Exception e) {
+            log.error("创建商品失败: {}", e.getMessage(), e);
+            throw new RuntimeException("创建商品失败: " + e.getMessage());
         }
     }
 }

@@ -2,6 +2,7 @@ package com.company.benefit.shared.dubbo;
 
 import com.company.benefit.shared.dto.ProductQueryRequest;
 import com.company.benefit.shared.dto.ProductQueryResponse;
+import com.company.benefit.shared.dto.ProductCreateRequest;
 
 /**
  * 商品服务Dubbo接口
@@ -17,4 +18,9 @@ public interface ProductDubboService {
      * 根据ID获取商品详情
      */
     Object getProductById(Long productId);
+    
+    /**
+     * 创建商品
+     */
+    Object createProduct(ProductCreateRequest request);
 }

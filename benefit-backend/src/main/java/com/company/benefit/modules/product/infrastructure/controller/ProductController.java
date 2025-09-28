@@ -1,6 +1,7 @@
 package com.company.benefit.modules.product.infrastructure.controller;
 
 import com.company.benefit.modules.product.application.dto.ProductQueryRequest;
+import com.company.benefit.modules.product.application.dto.ProductCreateRequest;
 import com.company.benefit.modules.product.application.service.ProductApplicationService;
 import com.company.benefit.shared.dto.ApiResponse;
 import lombok.RequiredArgsConstructor;
@@ -47,6 +48,21 @@ public class ProductController {
         } catch (Exception e) {
             log.error("获取商品详情失败: {}", e.getMessage(), e);
             return ApiResponse.error("获取商品详情失败: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * 创建商品
+     */
+    @PostMapping("/create")
+    public ApiResponse<Object> createProduct(@Valid @RequestBody ProductCreateRequest request) {
+        log.info("创建商品请求: {}", request);
+        try {
+            Object result = productApplicationService.createProduct(request);
+            return ApiResponse.success(result);
+        } catch (Exception e) {
+            log.error("创建商品失败: {}", e.getMessage(), e);
+            return ApiResponse.error("创建商品失败: " + e.getMessage());
         }
     }
 }
