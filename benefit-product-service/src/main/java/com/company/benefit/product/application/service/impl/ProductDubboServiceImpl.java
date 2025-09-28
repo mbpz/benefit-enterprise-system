@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.company.benefit.product.domain.entity.Product;
 import com.company.benefit.product.domain.repository.ProductRepository;
+import com.company.benefit.product.domain.service.CategoryValidationService;
 import com.company.benefit.shared.dubbo.ProductDubboService;
 import com.company.benefit.shared.dto.ProductQueryRequest;
 import com.company.benefit.shared.dto.ProductQueryResponse;
@@ -25,6 +26,7 @@ import java.time.LocalDateTime;
 public class ProductDubboServiceImpl implements ProductDubboService {
     
     private final ProductRepository productRepository;
+    private final CategoryValidationService categoryValidationService;
     
     @Override
     public ProductQueryResponse queryProducts(ProductQueryRequest request) {
@@ -86,6 +88,16 @@ public class ProductDubboServiceImpl implements ProductDubboService {
         log.info("Dubbo调用创建产品: {}", request);
         
         try {
+            // 验证分类ID是否存在
+            if (!categoryValidationService.validateCategoryExists(request.getCategoryId())) {
+                throw new RuntimeException("商品分类不存在: " + request.getCategoryId());
+            }
+            
+            // 验证分类是否启用
+            if (!categoryValidationService.validateCategoryEnabled(request.getCategoryId())) {
+                throw new RuntimeException("商品分类已禁用: " + request.getCategoryId());
+            }
+            
             // 检查商品编码是否已存在
             QueryWrapper<Product> queryWrapper = new QueryWrapper<>();
             queryWrapper.eq("product_code", request.getProductCode());
