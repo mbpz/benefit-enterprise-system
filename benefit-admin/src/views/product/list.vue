@@ -67,6 +67,7 @@
             <el-image 
               :src="scope.row.imageUrl || 'https://via.placeholder.com/80x80'" 
               :preview-src-list="[scope.row.imageUrl]"
+              :preview-teleported="true"
               fit="cover"
               style="width: 60px; height: 60px; border-radius: 4px"
             />
@@ -152,8 +153,8 @@
       <!-- 分页 -->
       <div class="pagination">
         <el-pagination
-          v-model:current-page="pagination.currentPage"
-          v-model:page-size="pagination.pageSize"
+          :current-page="pagination.currentPage"
+          :page-size="pagination.pageSize"
           :page-sizes="[10, 20, 50, 100]"
           :total="pagination.total"
           layout="total, sizes, prev, pager, next, jumper"
