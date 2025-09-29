@@ -324,11 +324,31 @@ const treeProps = {
   disabled: 'disabled'
 }
 
+// 表单验证规则
+const formRules = {
+  categoryName: [
+    { required: true, message: '请输入分类名称', trigger: 'blur' },
+    { min: 2, max: 50, message: '分类名称长度在 2 到 50 个字符', trigger: 'blur' }
+  ],
+  parentId: [
+    { required: true, message: '请选择父分类', trigger: 'change' }
+  ],
+  sortOrder: [
+    { required: true, message: '请输入排序序号', trigger: 'blur' },
+    { type: 'number', min: 0, max: 999, message: '排序序号必须在 0 到 999 之间', trigger: 'blur' }
+  ]
+}
+
+// 一级分类列表
+const topCategories = ref([])
+
 // 获取分类树
 const fetchCategoryTree = async () => {
   try {
     const res = await getCategoryTree()
     categoryTree.value = res.data || []
+    // 更新一级分类列表
+    topCategories.value = categoryTree.value.filter(category => category.parentId === 0)
   } catch (error) {
     ElMessage.error('获取分类树失败：' + error.message)
   }
@@ -400,6 +420,27 @@ const saveCategory = async () => {
   } catch (error) {
     ElMessage.error('保存失败：' + error.message)
   }
+}
+
+// 提交分类表单
+const submitCategoryForm = async () => {
+  // 表单验证
+  if (!categoryForm.categoryName.trim()) {
+    ElMessage.error('请输入分类名称')
+    return
+  }
+  
+  if (!categoryForm.parentId) {
+    ElMessage.error('请选择父分类')
+    return
+  }
+  
+  if (categoryForm.sortOrder < 0 || categoryForm.sortOrder > 999) {
+    ElMessage.error('排序序号必须在 0 到 999 之间')
+    return
+  }
+  
+  await saveCategory()
 }
 
 // 判断分类是否可删除

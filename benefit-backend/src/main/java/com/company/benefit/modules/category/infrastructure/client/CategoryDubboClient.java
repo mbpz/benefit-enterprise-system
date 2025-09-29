@@ -1,0 +1,51 @@
+package com.company.benefit.modules.category.infrastructure.client;
+
+import com.company.benefit.shared.dubbo.CategoryDubboService;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.dubbo.config.annotation.DubboReference;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+
+/**
+ * 分类服务Dubbo客户端
+ */
+@Slf4j
+@Component
+public class CategoryDubboClient {
+
+    @DubboReference
+    private CategoryDubboService categoryDubboService;
+
+    /**
+     * 调用分类树服务
+     */
+    public List<Object> getCategoryTree() {
+        log.info("调用分类服务获取分类树");
+        return categoryDubboService.getCategoryTree();
+    }
+
+    /**
+     * 调用创建分类服务
+     */
+    public Object createCategory(Object request) {
+        log.info("调用分类服务创建分类: {}", request);
+        return categoryDubboService.createCategory(request);
+    }
+
+    /**
+     * 调用更新分类服务
+     */
+    public Object updateCategory(Object request) {
+        log.info("调用分类服务更新分类: {}", request);
+        return categoryDubboService.updateCategory(request);
+    }
+
+    /**
+     * 调用删除分类服务
+     */
+    public void deleteCategory(Long categoryId) {
+        log.info("调用分类服务删除分类: categoryId={}", categoryId);
+        categoryDubboService.deleteCategory(categoryId);
+    }
+}
