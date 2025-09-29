@@ -16,13 +16,6 @@
   </properties>
   
   <dependencies>
-    <!-- 共享库 -->
-    <dependency>
-      <groupId>com.company</groupId>
-      <artifactId>benefit-shared</artifactId>
-      <version>1.0.0</version>
-    </dependency>
-    
     <!-- Spring Boot Starter -->
     <dependency>
       <groupId>org.springframework.boot</groupId>

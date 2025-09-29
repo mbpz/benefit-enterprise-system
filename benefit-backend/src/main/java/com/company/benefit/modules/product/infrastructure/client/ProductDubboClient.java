@@ -41,4 +41,12 @@ public class ProductDubboClient {
         log.info("调用商品服务创建商品: {}", request);
         return productDubboService.createProduct(request);
     }
+    
+    /**
+     * 调用商品删除服务
+     */
+    public void deleteProduct(Long productId) {
+        log.info("调用商品服务删除商品: productId={}", productId);
+        productDubboService.deleteProduct(productId);
+    }
 }

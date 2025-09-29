@@ -65,4 +65,29 @@ public class ProductController {
             return ApiResponse.error("创建商品失败: " + e.getMessage());
         }
     }
+    
+    /**
+     * 删除商品
+     */
+    @PostMapping("/delete")
+    public ApiResponse<Void> deleteProduct(@RequestBody DeleteProductRequest request) {
+        log.info("删除商品请求: productId={}", request.getId());
+        try {
+            productApplicationService.deleteProduct(request.getId());
+            return ApiResponse.success();
+        } catch (Exception e) {
+            log.error("删除商品失败: {}", e.getMessage(), e);
+            return ApiResponse.error("删除商品失败: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * 删除商品请求
+     */
+    public static class DeleteProductRequest {
+        private Long id;
+        
+        public Long getId() { return id; }
+        public void setId(Long id) { this.id = id; }
+    }
 }

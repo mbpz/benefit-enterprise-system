@@ -132,4 +132,25 @@ public class ProductDubboServiceImpl implements ProductDubboService {
             throw new RuntimeException("创建产品失败: " + e.getMessage());
         }
     }
+    
+    @Override
+    public void deleteProduct(Long productId) {
+        log.info("Dubbo调用删除产品: productId={}", productId);
+        
+        try {
+            // 检查商品是否存在
+            Product product = productRepository.selectById(productId);
+            if (product == null) {
+                throw new RuntimeException("商品不存在: " + productId);
+            }
+            
+            // 删除商品
+            productRepository.deleteById(productId);
+            
+            log.info("删除产品成功: productId={}", productId);
+        } catch (Exception e) {
+            log.error("删除产品失败: {}", e.getMessage(), e);
+            throw new RuntimeException("删除产品失败: " + e.getMessage());
+        }
+    }
 }

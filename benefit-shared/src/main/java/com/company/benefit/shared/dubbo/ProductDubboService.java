@@ -23,4 +23,9 @@ public interface ProductDubboService {
      * 创建商品
      */
     Object createProduct(ProductCreateRequest request);
+    
+    /**
+     * 删除商品
+     */
+    void deleteProduct(Long productId);
 }

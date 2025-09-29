@@ -84,4 +84,17 @@ public class ProductApplicationServiceImpl implements ProductApplicationService 
             throw new RuntimeException("创建商品失败: " + e.getMessage());
         }
     }
+    
+    @Override
+    public void deleteProduct(Long productId) {
+        log.info("删除商品: productId={}", productId);
+
+        try {
+            // 调用商品服务
+            productDubboClient.deleteProduct(productId);
+        } catch (Exception e) {
+            log.error("删除商品失败: {}", e.getMessage(), e);
+            throw new RuntimeException("删除商品失败: " + e.getMessage());
+        }
+    }
 }
