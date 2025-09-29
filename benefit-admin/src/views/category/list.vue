@@ -2,23 +2,6 @@
   <div class="category-list-container">
     <el-card>
       <div class="card-header">
-        <el-row :gutter="20">
-          <el-col :span="16">
-            <h2>分类管理</h2>
-          </el-col>
-          <el-col :span="8" class="text-right">
-            <el-button type="primary" icon="el-icon-plus" @click="showAddDialog">
-              新增分类
-            </el-button>
-            <el-button type="warning" icon="el-icon-refresh" @click="fetchCategoryTree">
-              刷新
-            </el-button>
-            <el-button type="danger" icon="el-icon-delete" @click="handleBatchDelete" :disabled="!multipleSelection.length">
-              批量删除
-            </el-button>
-          </el-col>
-        </el-row>
-        <el-divider />
         <el-alert 
           title="分类规则" 
           type="info" 
@@ -30,6 +13,20 @@
           <p>3. 已有子分类或关联商品的分类不可删除</p>
           <p>4. 排序序号越小越靠前</p>
         </el-alert>
+        <el-divider />
+        <el-row :gutter="24">
+          <el-col :span="24" class="text-right">
+            <el-button type="primary" icon="el-icon-plus" @click="showAddDialog">
+              新增分类
+            </el-button>
+            <el-button type="warning" icon="el-icon-refresh" @click="fetchCategoryTree">
+              刷新
+            </el-button>
+            <el-button type="danger" icon="el-icon-delete" @click="handleBatchDelete" :disabled="!multipleSelection.length">
+              批量删除
+            </el-button>
+          </el-col>
+        </el-row>
       </div>
 
       <div class="category-content">
@@ -405,6 +402,19 @@ const saveCategory = async () => {
   }
 }
 
+// 判断分类是否可删除
+const isDeletable = (category) => {
+  // 有子分类的分类不可删除
+  if (category.children && category.children.length > 0) {
+    return true
+  }
+  // 有关联商品的分类不可删除
+  if (category.productCount && category.productCount > 0) {
+    return true
+  }
+  return false
+}
+
 // 删除分类
 const handleDelete = async (category) => {
   try {
@@ -485,12 +495,17 @@ onMounted(() => {
 <style scoped lang="scss">
 .category-list-container {
   padding: 20px;
+  .card-header {
+    display: flex;
+    flex-direction: column;
+  }
 }
 
 .category-content {
   display: flex;
+  flex: 1;
   .category-tree {
-    width: 300px;
+    width: 100%;
     border-right: 1px solid #ebeef5;
     padding-right: 20px;
   }

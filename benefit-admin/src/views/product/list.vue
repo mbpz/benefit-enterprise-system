@@ -3,11 +3,39 @@
     <el-card>
       <!-- 搜索区域（新增项目筛选） -->
       <div class="card-header">
-        <el-row :gutter="20">
-          <el-col :span="16">
-            <h2>商品主数据管理</h2>
-          </el-col>
-          <el-col :span="8" class="text-right">
+        <el-row :gutter="24">
+          <el-form :inline="true" :model="searchForm" class="search-form">
+            <el-form-item label="商品名称" prop="name">
+              <el-input v-model="searchForm.name" placeholder="请输入商品名称" clearable />
+            </el-form-item>
+            <el-form-item label="商品编码" prop="code">
+              <el-input v-model="searchForm.code" placeholder="请输入商品编码" clearable />
+            </el-form-item>
+            <el-form-item label="分类" prop="categoryId">
+              <el-cascader
+                v-model="searchForm.categoryId"
+                :options="categoryOptions"
+                placeholder="选择分类"
+                :props="{ checkStrictly: true, label: 'categoryName', value: 'id' }"
+                clearable
+              />
+            </el-form-item>
+            <el-form-item label="状态" prop="status">
+              <el-select v-model="searchForm.status" placeholder="全部状态" clearable>
+                <el-option label="全部" value="" />
+                <el-option label="上架" value="1" />
+                <el-option label="下架" value="0" />
+              </el-select>
+            </el-form-item>
+            <el-form-item>
+              <el-button type="primary" @click="fetchProducts">查询</el-button>
+              <el-button @click="resetSearch">重置</el-button>
+            </el-form-item>
+          </el-form>
+        </el-row>
+        <el-divider />
+        <el-row :gutter="24">
+          <el-col :span="24" class="text-right">
             <el-button type="primary" icon="el-icon-plus" @click="$router.push('/products/add')">
               新增商品
             </el-button>
@@ -19,35 +47,6 @@
             </el-button>
           </el-col>
         </el-row>
-        <el-divider />
-        <el-form :inline="true" :model="searchForm" class="search-form">
-          <el-form-item label="商品名称" prop="name">
-            <el-input v-model="searchForm.name" placeholder="请输入商品名称" clearable />
-          </el-form-item>
-          <el-form-item label="商品编码" prop="code">
-            <el-input v-model="searchForm.code" placeholder="请输入商品编码" clearable />
-          </el-form-item>
-          <el-form-item label="分类" prop="categoryId">
-            <el-cascader
-              v-model="searchForm.categoryId"
-              :options="categoryOptions"
-              placeholder="选择分类"
-              :props="{ checkStrictly: true, label: 'categoryName', value: 'id' }"
-              clearable
-            />
-          </el-form-item>
-          <el-form-item label="状态" prop="status">
-            <el-select v-model="searchForm.status" placeholder="全部状态" clearable>
-              <el-option label="全部" value="" />
-              <el-option label="上架" value="1" />
-              <el-option label="下架" value="0" />
-            </el-select>
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" @click="fetchProducts">查询</el-button>
-            <el-button @click="resetSearch">重置</el-button>
-          </el-form-item>
-        </el-form>
       </div>
 
       <!-- 商品表格（新增关联项目列） -->
@@ -388,6 +387,10 @@ onMounted(async () => {
 <style scoped lang="scss">
 .product-list-container {
   padding: 20px;
+  .card-header {
+    display: flex;
+    flex-direction: column;
+  }
 }
 
 .search-form {

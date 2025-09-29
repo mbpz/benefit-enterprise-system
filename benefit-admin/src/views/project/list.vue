@@ -2,34 +2,33 @@
   <div class="project-list-container">
     <el-card>
       <div class="card-header">
+        <el-row :gutter="24">
+          <el-form :inline="true" :model="searchForm" class="search-form">
+            <el-form-item label="项目名称" prop="name">
+              <el-input v-model="searchForm.name" placeholder="请输入项目名称" clearable />
+            </el-form-item>
+            <el-form-item label="状态" prop="status">
+              <el-select v-model="searchForm.status" placeholder="全部状态" clearable>
+                <el-option label="全部" value="" />
+                <el-option label="未上线" value="0" />
+                <el-option label="已上线" value="1" />
+                <el-option label="已结束" value="2" />
+              </el-select>
+            </el-form-item>
+            <el-form-item>
+              <el-button type="primary" @click="fetchProjects">查询</el-button>
+              <el-button @click="resetForm">重置</el-button>
+            </el-form-item>
+          </el-form>
+        </el-row>
+        <el-divider />
         <el-row :gutter="20">
-          <el-col :span="16">
-            <h2>福利项目管理</h2>
-          </el-col>
           <el-col :span="8" class="text-right">
             <el-button type="primary" icon="el-icon-plus" @click="$router.push('/projects/add')">
               新增项目
             </el-button>
           </el-col>
         </el-row>
-        <el-divider />
-        <el-form :inline="true" :model="searchForm" class="search-form">
-          <el-form-item label="项目名称" prop="name">
-            <el-input v-model="searchForm.name" placeholder="请输入项目名称" clearable />
-          </el-form-item>
-          <el-form-item label="状态" prop="status">
-            <el-select v-model="searchForm.status" placeholder="全部状态" clearable>
-              <el-option label="全部" value="" />
-              <el-option label="未上线" value="0" />
-              <el-option label="已上线" value="1" />
-              <el-option label="已结束" value="2" />
-            </el-select>
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" @click="fetchProjects">查询</el-button>
-            <el-button @click="resetForm">重置</el-button>
-          </el-form-item>
-        </el-form>
       </div>
 
       <!-- 项目表格 -->
@@ -208,6 +207,10 @@ onMounted(() => {
 <style scoped lang="scss">
 .project-list-container {
   padding: 20px;
+  .card-header {
+    display: flex;
+    flex-direction: column;
+  }
 }
 
 .search-form {
