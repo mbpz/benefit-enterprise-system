@@ -40,6 +40,10 @@ public class ProductDubboServiceImpl implements ProductDubboService {
                 queryWrapper.like("product_name", request.getProductName());
             }
             
+            if (request.getProductCode() != null && !request.getProductCode().trim().isEmpty()) {
+                queryWrapper.like("product_code", request.getProductCode());
+            }
+            
             if (request.getStatus() != null) {
                 queryWrapper.eq("status", request.getStatus());
             }

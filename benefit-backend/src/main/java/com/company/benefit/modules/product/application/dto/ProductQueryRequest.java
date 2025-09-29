@@ -19,6 +19,11 @@ public class ProductQueryRequest implements Serializable {
     private String productName;
     
     /**
+     * 商品编码
+     */
+    private String productCode;
+    
+    /**
      * 商品状态
      */
     private Integer status;

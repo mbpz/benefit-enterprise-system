@@ -26,6 +26,7 @@ public class ProductApplicationServiceImpl implements ProductApplicationService 
             // 转换为共享DTO
             com.company.benefit.shared.dto.ProductQueryRequest sharedRequest = new com.company.benefit.shared.dto.ProductQueryRequest();
             sharedRequest.setProductName(request.getProductName());
+            sharedRequest.setProductCode(request.getProductCode());
             sharedRequest.setStatus(request.getStatus());
             sharedRequest.setCategoryId(request.getCategoryId());
             sharedRequest.setPageNum(request.getPageNum());
