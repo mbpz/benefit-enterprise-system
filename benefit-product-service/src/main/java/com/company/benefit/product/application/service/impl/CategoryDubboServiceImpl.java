@@ -3,12 +3,15 @@ package com.company.benefit.product.application.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.company.benefit.product.domain.entity.Category;
 import com.company.benefit.product.domain.repository.CategoryRepository;
+import com.company.benefit.shared.dto.CategoryCreateRequest;
+import com.company.benefit.shared.dto.CategoryUpdateRequest;
 import com.company.benefit.shared.dubbo.CategoryDubboService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -49,14 +52,33 @@ public class CategoryDubboServiceImpl implements CategoryDubboService {
     }
     
     @Override
-    public Object createCategory(Object request) {
+    public Object createCategory(CategoryCreateRequest request) {
         log.info("Dubbo调用创建分类: {}", request);
         
         try {
-            // 这里需要根据实际的request类型进行转换
-            // 暂时返回成功
-            log.info("创建分类成功");
-            return new HashMap<>();
+            // 验证分类名称是否已存在
+            QueryWrapper<Category> queryWrapper = new QueryWrapper<>();
+            queryWrapper.eq("category_name", request.getCategoryName());
+            queryWrapper.eq("parent_id", request.getParentId());
+            Category existingCategory = categoryRepository.selectOne(queryWrapper);
+            if (existingCategory != null) {
+                throw new RuntimeException("该分类名称已存在");
+            }
+            
+            // 创建分类实体
+            Category category = new Category();
+            category.setCategoryName(request.getCategoryName());
+            category.setParentId(request.getParentId());
+            category.setSortOrder(request.getSortOrder());
+            category.setStatus(1); // 默认启用
+            category.setCreatedAt(LocalDateTime.now());
+            category.setUpdatedAt(LocalDateTime.now());
+            
+            // 保存到数据库
+            categoryRepository.insert(category);
+            
+            log.info("创建分类成功: categoryId={}", category.getId());
+            return category;
         } catch (Exception e) {
             log.error("创建分类失败: {}", e.getMessage(), e);
             throw new RuntimeException("创建分类失败: " + e.getMessage());
@@ -64,14 +86,37 @@ public class CategoryDubboServiceImpl implements CategoryDubboService {
     }
     
     @Override
-    public Object updateCategory(Object request) {
+    public Object updateCategory(CategoryUpdateRequest request) {
         log.info("Dubbo调用更新分类: {}", request);
         
         try {
-            // 这里需要根据实际的request类型进行转换
-            // 暂时返回成功
-            log.info("更新分类成功");
-            return new HashMap<>();
+            // 检查分类是否存在
+            Category category = categoryRepository.selectById(request.getId());
+            if (category == null) {
+                throw new RuntimeException("分类不存在: " + request.getId());
+            }
+            
+            // 验证分类名称是否已存在（排除自己）
+            QueryWrapper<Category> queryWrapper = new QueryWrapper<>();
+            queryWrapper.eq("category_name", request.getCategoryName());
+            queryWrapper.eq("parent_id", request.getParentId());
+            queryWrapper.ne("id", request.getId());
+            Category existingCategory = categoryRepository.selectOne(queryWrapper);
+            if (existingCategory != null) {
+                throw new RuntimeException("该分类名称已存在");
+            }
+            
+            // 更新分类信息
+            category.setCategoryName(request.getCategoryName());
+            category.setParentId(request.getParentId());
+            category.setSortOrder(request.getSortOrder());
+            category.setUpdatedAt(LocalDateTime.now());
+            
+            // 保存到数据库
+            categoryRepository.updateById(category);
+            
+            log.info("更新分类成功: categoryId={}", category.getId());
+            return category;
         } catch (Exception e) {
             log.error("更新分类失败: {}", e.getMessage(), e);
             throw new RuntimeException("更新分类失败: " + e.getMessage());

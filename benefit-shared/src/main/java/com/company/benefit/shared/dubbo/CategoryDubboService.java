@@ -1,5 +1,8 @@
 package com.company.benefit.shared.dubbo;
 
+import com.company.benefit.shared.dto.CategoryCreateRequest;
+import com.company.benefit.shared.dto.CategoryUpdateRequest;
+
 import java.util.List;
 
 /**
@@ -15,12 +18,12 @@ public interface CategoryDubboService {
     /**
      * 创建分类
      */
-    Object createCategory(Object request);
+    Object createCategory(CategoryCreateRequest request);
     
     /**
      * 更新分类
      */
-    Object updateCategory(Object request);
+    Object updateCategory(CategoryUpdateRequest request);
     
     /**
      * 删除分类

@@ -2,6 +2,8 @@ package com.company.benefit.modules.category.application.service.impl;
 
 import com.company.benefit.modules.category.application.service.CategoryApplicationService;
 import com.company.benefit.modules.category.infrastructure.client.CategoryDubboClient;
+import com.company.benefit.modules.category.infrastructure.controller.CategoryController.CategoryCreateRequest;
+import com.company.benefit.modules.category.infrastructure.controller.CategoryController.CategoryUpdateRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -29,7 +31,7 @@ public class CategoryApplicationServiceImpl implements CategoryApplicationServic
     }
 
     @Override
-    public Object createCategory(Object request) {
+    public Object createCategory(CategoryCreateRequest request) {
         log.info("创建分类: {}", request);
 
         try {
@@ -41,7 +43,7 @@ public class CategoryApplicationServiceImpl implements CategoryApplicationServic
     }
 
     @Override
-    public Object updateCategory(Object request) {
+    public Object updateCategory(CategoryUpdateRequest request) {
         log.info("更新分类: {}", request);
 
         try {
