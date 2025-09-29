@@ -65,4 +65,16 @@ public class CategoryApplicationServiceImpl implements CategoryApplicationServic
             throw new RuntimeException("删除分类失败: " + e.getMessage());
         }
     }
+
+    @Override
+    public Object getAvailableProducts(Long categoryId) {
+        log.info("获取分类可用商品: categoryId={}", categoryId);
+
+        try {
+            return categoryDubboClient.getAvailableProducts(categoryId);
+        } catch (Exception e) {
+            log.error("获取分类可用商品失败: {}", e.getMessage(), e);
+            throw new RuntimeException("获取分类可用商品失败: " + e.getMessage());
+        }
+    }
 }

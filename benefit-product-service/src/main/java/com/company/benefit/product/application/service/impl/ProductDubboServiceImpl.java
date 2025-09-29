@@ -15,6 +15,10 @@ import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 商品服务Dubbo实现
@@ -155,6 +159,48 @@ public class ProductDubboServiceImpl implements ProductDubboService {
         } catch (Exception e) {
             log.error("删除产品失败: {}", e.getMessage(), e);
             throw new RuntimeException("删除产品失败: " + e.getMessage());
+        }
+    }
+    
+    @Override
+    public Object getAvailableProducts(Long categoryId) {
+        log.info("Dubbo调用获取可用商品: categoryId={}", categoryId);
+        
+        try {
+            // 查询该分类下的所有商品
+            QueryWrapper<Product> queryWrapper = new QueryWrapper<>();
+            queryWrapper.eq("category_id", categoryId);
+            queryWrapper.eq("status", 1); // 只查询上架的商品
+            queryWrapper.orderByDesc("created_at");
+            
+            List<Product> products = productRepository.selectList(queryWrapper);
+            
+            // 转换为Map格式返回
+            List<Map<String, Object>> productList = new ArrayList<>();
+            for (Product product : products) {
+                Map<String, Object> productMap = new HashMap<>();
+                productMap.put("id", product.getId());
+                productMap.put("productName", product.getProductName());
+                productMap.put("productCode", product.getProductCode());
+                productMap.put("price", product.getPrice());
+                productMap.put("originalPrice", product.getOriginalPrice());
+                productMap.put("stock", product.getStock());
+                productMap.put("unit", product.getUnit());
+                productMap.put("imageUrl", product.getImageUrl());
+                productMap.put("description", product.getDescription());
+                productMap.put("specification", product.getSpecification());
+                productMap.put("categoryId", product.getCategoryId());
+                productMap.put("status", product.getStatus());
+                productMap.put("createdAt", product.getCreatedAt());
+                productMap.put("updatedAt", product.getUpdatedAt());
+                productList.add(productMap);
+            }
+            
+            log.info("获取可用商品成功: categoryId={}, 商品数量={}", categoryId, productList.size());
+            return productList;
+        } catch (Exception e) {
+            log.error("获取可用商品失败: {}", e.getMessage(), e);
+            throw new RuntimeException("获取可用商品失败: " + e.getMessage());
         }
     }
 }

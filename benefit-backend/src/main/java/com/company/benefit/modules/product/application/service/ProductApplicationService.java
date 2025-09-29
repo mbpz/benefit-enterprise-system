@@ -27,4 +27,9 @@ public interface ProductApplicationService {
      * 删除商品
      */
     void deleteProduct(Long productId);
+    
+    /**
+     * 获取可用商品（根据分类ID查询）
+     */
+    Object getAvailableProducts(Long categoryId);
 }

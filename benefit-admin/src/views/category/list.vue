@@ -363,7 +363,7 @@ const handleNodeClick = (data) => {
 // 获取可用商品
 const fetchAvailableProducts = async () => {
   try {
-    const res = await getAvailableProducts(currentCategory.value.id)
+    const res = await getAvailableProducts({ categoryId: currentCategory.value.id })
     availableProducts.value = res.data || []
   } catch (error) {
     ElMessage.error('获取可用商品失败：' + error.message)
@@ -376,7 +376,7 @@ const fetchCategoryProducts = async () => {
   
   productsLoading.value = true
   try {
-    const res = await getAvailableProducts(currentCategory.value.id)
+    const res = await getAvailableProducts({ categoryId: currentCategory.value.id })
     categoryProducts.value = res.data || []
   } catch (error) {
     ElMessage.error('获取分类商品失败：' + error.message)

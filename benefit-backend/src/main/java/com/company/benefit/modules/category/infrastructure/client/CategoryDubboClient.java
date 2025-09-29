@@ -65,4 +65,12 @@ public class CategoryDubboClient {
         log.info("调用分类服务删除分类: categoryId={}", categoryId);
         categoryDubboService.deleteCategory(categoryId);
     }
+
+    /**
+     * 调用获取可用商品服务
+     */
+    public Object getAvailableProducts(Long categoryId) {
+        log.info("调用分类服务获取可用商品: categoryId={}", categoryId);
+        return categoryDubboService.getAvailableProducts(categoryId);
+    }
 }

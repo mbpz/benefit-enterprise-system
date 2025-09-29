@@ -49,4 +49,12 @@ public class ProductDubboClient {
         log.info("调用商品服务删除商品: productId={}", productId);
         productDubboService.deleteProduct(productId);
     }
+    
+    /**
+     * 调用获取可用商品服务
+     */
+    public Object getAvailableProducts(Long categoryId) {
+        log.info("调用商品服务获取可用商品: categoryId={}", categoryId);
+        return productDubboService.getAvailableProducts(categoryId);
+    }
 }

@@ -29,4 +29,9 @@ public interface CategoryDubboService {
      * 删除分类
      */
     void deleteCategory(Long categoryId);
+    
+    /**
+     * 获取分类下的可用商品
+     */
+    Object getAvailableProducts(Long categoryId);
 }

@@ -78,6 +78,21 @@ public class CategoryController {
     }
     
     /**
+     * 获取分类下的可用商品
+     */
+    @PostMapping("/available-products")
+    public ApiResponse<Object> getAvailableProducts(@RequestBody AvailableProductsRequest request) {
+        log.info("获取分类可用商品请求: categoryId={}", request.getCategoryId());
+        try {
+            Object result = categoryApplicationService.getAvailableProducts(request.getCategoryId());
+            return ApiResponse.success(result);
+        } catch (Exception e) {
+            log.error("获取分类可用商品失败: {}", e.getMessage(), e);
+            return ApiResponse.error("获取分类可用商品失败: " + e.getMessage());
+        }
+    }
+    
+    /**
      * 分类创建请求
      */
     public static class CategoryCreateRequest {
@@ -120,5 +135,15 @@ public class CategoryController {
         
         public Long getId() { return id; }
         public void setId(Long id) { this.id = id; }
+    }
+    
+    /**
+     * 获取可用商品请求
+     */
+    public static class AvailableProductsRequest {
+        private Long categoryId;
+        
+        public Long getCategoryId() { return categoryId; }
+        public void setCategoryId(Long categoryId) { this.categoryId = categoryId; }
     }
 }
