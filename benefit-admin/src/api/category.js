@@ -44,6 +44,15 @@ export function getAvailableProducts(params) {
   })
 }
 
+// 搜索商品（根据商品编码）
+export function searchProducts(params) {
+  return request({
+    url: '/api/products/search',
+    method: 'post',
+    data: params
+  })
+}
+
 // 关联商品到分类
 export function linkProductsToCategory(categoryId, productIds) {
   return request({

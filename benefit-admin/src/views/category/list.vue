@@ -194,16 +194,18 @@
     <!-- 关联商品对话框 -->
     <el-dialog 
       v-model="linkProductsVisible" 
-      :title="`关联商品 - ${currentCategory.categoryName}`"
+      :title="`关联商品 - ${currentCategory.categoryName || '未选择分类'}`"
       :width="700"
     >
       <el-row :gutter="20">
         <el-col :span="12">
           <el-input 
             v-model="productSearchText" 
-            placeholder="搜索商品名称或编码" 
+            placeholder="搜索商品编码" 
             prefix-icon="el-icon-search"
             class="mb-20"
+            @input="searchProductsByCode"
+            clearable
           />
           <el-table 
             v-loading="linkLoading" 
@@ -284,6 +286,7 @@ import {
   updateCategory, 
   deleteCategory,
   getAvailableProducts,
+  searchProducts,
   linkProductsToCategory
 } from '@/api/category'
 
@@ -367,6 +370,25 @@ const fetchAvailableProducts = async () => {
     availableProducts.value = res.data || []
   } catch (error) {
     ElMessage.error('获取可用商品失败：' + error.message)
+  }
+}
+
+// 搜索商品
+const searchProductsByCode = async () => {
+  if (!productSearchText.value.trim()) {
+    // 如果搜索框为空，显示该分类下的所有商品
+    fetchAvailableProducts()
+    return
+  }
+  
+  try {
+    linkLoading.value = true
+    const res = await searchProducts({ productCode: productSearchText.value.trim() })
+    availableProducts.value = res.data || []
+  } catch (error) {
+    ElMessage.error('搜索商品失败：' + error.message)
+  } finally {
+    linkLoading.value = false
   }
 }
 
@@ -499,8 +521,11 @@ const handleBatchDelete = async () => {
 }
 
 // 关联商品
-const showLinkProductsDialog = (category) => {
-  currentCategory.value = category
+const showLinkProductsDialog = () => {
+  if (!currentCategory.value.id) {
+    ElMessage.warning('请先选择一个分类')
+    return
+  }
   linkProductsVisible.value = true
   fetchAvailableProducts()
 }

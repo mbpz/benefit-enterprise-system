@@ -33,4 +33,9 @@ public interface ProductDubboService {
      * 获取可用商品（根据分类ID查询）
      */
     Object getAvailableProducts(Long categoryId);
+    
+    /**
+     * 根据商品编码搜索商品
+     */
+    Object searchProducts(String productCode);
 }

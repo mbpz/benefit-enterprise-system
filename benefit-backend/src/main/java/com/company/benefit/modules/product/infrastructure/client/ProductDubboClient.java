@@ -57,4 +57,12 @@ public class ProductDubboClient {
         log.info("调用商品服务获取可用商品: categoryId={}", categoryId);
         return productDubboService.getAvailableProducts(categoryId);
     }
+    
+    /**
+     * 调用搜索商品服务
+     */
+    public Object searchProducts(String productCode) {
+        log.info("调用商品服务搜索商品: productCode={}", productCode);
+        return productDubboService.searchProducts(productCode);
+    }
 }

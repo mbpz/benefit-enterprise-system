@@ -203,4 +203,46 @@ public class ProductDubboServiceImpl implements ProductDubboService {
             throw new RuntimeException("获取可用商品失败: " + e.getMessage());
         }
     }
+    
+    @Override
+    public Object searchProducts(String productCode) {
+        log.info("Dubbo调用搜索商品: productCode={}", productCode);
+        
+        try {
+            // 根据商品编码搜索商品
+            QueryWrapper<Product> queryWrapper = new QueryWrapper<>();
+            queryWrapper.like("product_code", productCode);
+            queryWrapper.eq("status", 1); // 只查询上架的商品
+            queryWrapper.orderByDesc("created_at");
+            
+            List<Product> products = productRepository.selectList(queryWrapper);
+            
+            // 转换为Map格式返回
+            List<Map<String, Object>> productList = new ArrayList<>();
+            for (Product product : products) {
+                Map<String, Object> productMap = new HashMap<>();
+                productMap.put("id", product.getId());
+                productMap.put("productName", product.getProductName());
+                productMap.put("productCode", product.getProductCode());
+                productMap.put("price", product.getPrice());
+                productMap.put("originalPrice", product.getOriginalPrice());
+                productMap.put("stock", product.getStock());
+                productMap.put("unit", product.getUnit());
+                productMap.put("imageUrl", product.getImageUrl());
+                productMap.put("description", product.getDescription());
+                productMap.put("specification", product.getSpecification());
+                productMap.put("categoryId", product.getCategoryId());
+                productMap.put("status", product.getStatus());
+                productMap.put("createdAt", product.getCreatedAt());
+                productMap.put("updatedAt", product.getUpdatedAt());
+                productList.add(productMap);
+            }
+            
+            log.info("搜索商品成功: productCode={}, 商品数量={}", productCode, productList.size());
+            return productList;
+        } catch (Exception e) {
+            log.error("搜索商品失败: {}", e.getMessage(), e);
+            throw new RuntimeException("搜索商品失败: " + e.getMessage());
+        }
+    }
 }

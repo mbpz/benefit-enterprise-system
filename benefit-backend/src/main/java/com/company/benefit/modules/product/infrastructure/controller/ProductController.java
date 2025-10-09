@@ -97,6 +97,21 @@ public class ProductController {
     }
     
     /**
+     * 根据商品编码搜索商品
+     */
+    @PostMapping("/search")
+    public ApiResponse<Object> searchProducts(@RequestBody ProductSearchRequest request) {
+        log.info("搜索商品请求: productCode={}", request.getProductCode());
+        try {
+            Object result = productApplicationService.searchProducts(request.getProductCode());
+            return ApiResponse.success(result);
+        } catch (Exception e) {
+            log.error("搜索商品失败: {}", e.getMessage(), e);
+            return ApiResponse.error("搜索商品失败: " + e.getMessage());
+        }
+    }
+    
+    /**
      * 删除商品请求
      */
     public static class DeleteProductRequest {
@@ -114,5 +129,15 @@ public class ProductController {
         
         public Long getCategoryId() { return categoryId; }
         public void setCategoryId(Long categoryId) { this.categoryId = categoryId; }
+    }
+    
+    /**
+     * 搜索商品请求
+     */
+    public static class ProductSearchRequest {
+        private String productCode;
+        
+        public String getProductCode() { return productCode; }
+        public void setProductCode(String productCode) { this.productCode = productCode; }
     }
 }

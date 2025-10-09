@@ -111,4 +111,17 @@ public class ProductApplicationServiceImpl implements ProductApplicationService 
             throw new RuntimeException("获取可用商品失败: " + e.getMessage());
         }
     }
+    
+    @Override
+    public Object searchProducts(String productCode) {
+        log.info("搜索商品: productCode={}", productCode);
+
+        try {
+            // 调用商品服务
+            return productDubboClient.searchProducts(productCode);
+        } catch (Exception e) {
+            log.error("搜索商品失败: {}", e.getMessage(), e);
+            throw new RuntimeException("搜索商品失败: " + e.getMessage());
+        }
+    }
 }
