@@ -1,11 +1,29 @@
-# 使用JDK8作为基础镜像
+# 管理端服务 Dockerfile - 多阶段构建
+FROM maven:3.8.4-openjdk-8-slim AS builder
+
+# 设置工作目录
+WORKDIR /app
+
+# 复制 pom.xml 文件
+COPY pom.xml .
+
+# 下载依赖
+RUN mvn dependency:go-offline -B
+
+# 复制源代码
+COPY src ./src
+
+# 构建应用
+RUN mvn clean package -DskipTests
+
+# 运行阶段
 FROM openjdk:8-jre-slim
 
 # 设置工作目录
 WORKDIR /app
 
-# 复制构建好的jar包
-COPY target/benefit-backend-1.0.0.jar app.jar
+# 从构建阶段复制jar文件
+COPY --from=builder /app/target/benefit-backend-*.jar app.jar
 
 # 设置时区
 ENV TZ=Asia/Shanghai
