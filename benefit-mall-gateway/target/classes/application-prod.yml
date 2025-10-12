@@ -1,0 +1,73 @@
+# 生产环境配置
+
+server:
+  port: 8081
+  servlet:
+    context-path: /mall-gateway
+
+spring:
+  application:
+    name: benefit-mall-gateway
+
+# 网关配置
+gateway:
+  backend:
+    base-url: ${BACKEND_URL:http://localhost:8080}
+    connect-timeout: 5000
+    read-timeout: 10000
+    retry-count: 3
+    retry-interval: 1000
+
+# 缓存配置
+cache:
+  product:
+    ttl: 600000    # 商品缓存10分钟
+  category:
+    ttl: 3600000  # 分类缓存1小时
+  recommend:
+    ttl: 300000   # 推荐缓存5分钟
+
+# 生产环境日志配置
+logging:
+  level:
+    com.company.benefit.mall.gateway: INFO
+    org.springframework.cache: WARN
+    org.springframework.web.reactive.function.client: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: /app/logs/mall-gateway.log
+    max-size: 100MB
+    max-history: 30
+
+# 管理端点配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+# Dubbo配置 - 生产环境
+dubbo:
+  application:
+    name: benefit-mall-gateway
+  registry:
+    address: nacos://${NACOS_HOST:localhost}:${NACOS_PORT:8848}
+    username: ${NACOS_USERNAME:nacos}
+    password: ${NACOS_PASSWORD:nacos}
+  protocol:
+    name: dubbo
+    port: ${DUBBO_PORT:20883}
+  consumer:
+    timeout: ${DUBBO_TIMEOUT:3000}
+    retries: ${DUBBO_RETRIES:0}
+    version: ${DUBBO_VERSION:1.0.0}
+    group: ${DUBBO_GROUP:DEFAULT_GROUP}
