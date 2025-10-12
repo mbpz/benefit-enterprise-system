@@ -4,14 +4,24 @@ FROM maven:3.8.4-openjdk-8-slim AS builder
 # 设置工作目录
 WORKDIR /app
 
-# 复制 pom.xml 文件
-COPY pom.xml .
+# 复制共享库
+COPY benefit-shared ./benefit-shared
 
-# 下载依赖
+# 首先构建共享库
+WORKDIR /app/benefit-shared
+RUN mvn clean install -DskipTests
+
+# 回到主应用目录
+WORKDIR /app
+
+# 复制当前服务的pom.xml文件
+COPY benefit-project-service/pom.xml .
+
+# 下载依赖（包括刚构建的共享库）
 RUN mvn dependency:go-offline -B
 
 # 复制源代码
-COPY src ./src
+COPY benefit-project-service/src ./src
 
 # 构建应用
 RUN mvn clean package -DskipTests
