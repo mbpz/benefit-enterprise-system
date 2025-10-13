@@ -8,7 +8,7 @@ services:
     env_file:
       - docker-compose.env
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: ${MYSQL_DATABASE}
       MYSQL_USER: ${MYSQL_USERNAME}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
@@ -18,6 +18,10 @@ services:
       - mysql_data:/var/lib/mysql
       - ./sql:/docker-entrypoint-initdb.d
     command: --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      timeout: 20s
+      retries: 10
 
   # Redis缓存
   redis:
@@ -31,6 +35,11 @@ services:
       - REDIS_PASSWORD=${REDIS_PASSWORD}
     volumes:
       - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   # Nacos注册中心
   nacos:
@@ -44,15 +53,23 @@ services:
     environment:
       - MODE=standalone
       - SPRING_DATASOURCE_PLATFORM=mysql
-      - MYSQL_SERVICE_HOST=${MYSQL_HOST}
-      - MYSQL_SERVICE_PORT=3306
-      - MYSQL_SERVICE_DB_NAME=nacos
-      - MYSQL_SERVICE_USER=${MYSQL_USERNAME}
-      - MYSQL_SERVICE_PASSWORD=${MYSQL_PASSWORD}
+      - MYSQL_SERVICE_HOST=${NACOS_DB_HOST}
+      - MYSQL_SERVICE_PORT=${NACOS_DB_PORT}
+      - MYSQL_SERVICE_DB_NAME=${NACOS_DB_NAME}
+      - MYSQL_SERVICE_USER=${NACOS_DB_USER}
+      - MYSQL_SERVICE_PASSWORD=${NACOS_DB_PASSWORD}
+      - MYSQL_SERVICE_DB_PARAM=characterEncoding=utf8&connectTimeout=1000&socketTimeout=3000&autoReconnect=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
     volumes:
       - nacos_data:/home/nacos/data
     depends_on:
-      - mysql
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8848/nacos/v1/console/health/readiness"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
 
   # 网关服务
   benefit-mall-gateway:
@@ -73,9 +90,12 @@ services:
       - NACOS_HOST=${NACOS_HOST}
       - NACOS_PORT=${NACOS_PORT}
     depends_on:
-      - mysql
-      - redis
-      - nacos
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
 
   # 用户服务
   benefit-user-service:
@@ -96,9 +116,12 @@ services:
       - NACOS_HOST=${NACOS_HOST}
       - NACOS_PORT=${NACOS_PORT}
     depends_on:
-      - mysql
-      - redis
-      - nacos
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
 
   # 商品服务
   benefit-product-service:
@@ -119,9 +142,12 @@ services:
       - NACOS_HOST=${NACOS_HOST}
       - NACOS_PORT=${NACOS_PORT}
     depends_on:
-      - mysql
-      - redis
-      - nacos
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
 
   # 订单服务
   benefit-order-service:
@@ -142,10 +168,14 @@ services:
       - NACOS_HOST=${NACOS_HOST}
       - NACOS_PORT=${NACOS_PORT}
     depends_on:
-      - mysql
-      - redis
-      - nacos
-      - benefit-product-service
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
+      benefit-product-service:
+        condition: service_started
 
   # 项目服务
   benefit-project-service:
@@ -166,9 +196,12 @@ services:
       - NACOS_HOST=${NACOS_HOST}
       - NACOS_PORT=${NACOS_PORT}
     depends_on:
-      - mysql
-      - redis
-      - nacos
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
 
   # 微信服务
   benefit-wechat-service:
@@ -193,9 +226,12 @@ services:
       - WECHAT_MCH_ID=${WECHAT_MCH_ID}
       - WECHAT_MCH_KEY=${WECHAT_MCH_KEY}
     depends_on:
-      - mysql
-      - redis
-      - nacos
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
 
   # 管理端服务
   benefit-backend:
@@ -216,9 +252,12 @@ services:
       - NACOS_HOST=${NACOS_HOST}
       - NACOS_PORT=${NACOS_PORT}
     depends_on:
-      - mysql
-      - redis
-      - nacos
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
 
   # H5前端服务
   frontend:
