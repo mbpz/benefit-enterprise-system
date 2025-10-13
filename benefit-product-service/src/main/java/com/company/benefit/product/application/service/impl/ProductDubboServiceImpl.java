@@ -84,7 +84,7 @@ public class ProductDubboServiceImpl implements ProductDubboService {
                 productMap.put("updatedAt", product.getUpdatedAt());
                 productMaps.add(productMap);
             }
-            response.setProducts(productMaps);
+            response.setProducts(new ArrayList<>(productMaps));
             response.setTotal(result.getTotal());
             response.setPageNum(request.getPageNum());
             response.setPageSize(request.getPageSize());
