@@ -1,8 +1,8 @@
 package com.company.benefit.mall.gateway.infrastructure.client;
 
+import com.company.benefit.shared.dto.UserLoginRequest;
+import com.company.benefit.shared.dto.UserLoginResponse;
 import com.company.benefit.shared.dubbo.UserDubboService;
-import com.company.benefit.user.application.dto.UserLoginRequest;
-import com.company.benefit.user.application.dto.UserLoginResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.annotation.DubboReference;

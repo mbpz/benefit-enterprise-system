@@ -29,3 +29,6 @@ benefit-user-service/target/maven-status
 benefit-wechat-service/target/classes
 benefit-wechat-service/target/maven-archiver
 benefit-wechat-service/target/maven-status
+benefit-mall-gateway/target/classes
+benefit-mall-gateway/target/maven-status
+benefit-mall-gateway/target/maven-archiver
