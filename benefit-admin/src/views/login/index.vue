@@ -2,7 +2,7 @@
   <div class="login-container">
     <div class="login-card">
       <div class="login-logo">
-        <img src="@/assets/logo.png" alt="企业福利系统" />
+        <img src="https://via.placeholder.com/100x100?text=Logo" alt="企业福利系统" />
         <h2>企业福利管理系统</h2>
       </div>
       <el-form 
