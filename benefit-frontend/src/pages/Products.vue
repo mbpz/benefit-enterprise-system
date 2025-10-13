@@ -20,7 +20,6 @@
     <!-- 分类导航 -->
     <div class="category-tabs">
       <van-tabs v-model="activeCategory" @change="onCategoryChange">
-        <van-tab title="全部商品" :name="0" />
         <van-tab v-for="category in categoryList" :key="category.id" :title="category.categoryName" :name="category.id" />
       </van-tabs>
     </div>
@@ -34,8 +33,7 @@
         @load="onLoad"
       >
         <div class="product-list">
-          <van-row>
-            <van-col span="12" v-for="product in productList" :key="product.id">
+            <div v-for="product in productList" :key="product.id">
               <van-card 
                 class="product-card" 
                 :thumb="product.imageUrl || defaultImg"
@@ -63,8 +61,7 @@
                   </van-button>
                 </template>
               </van-card>
-            </van-col>
-          </van-row>
+            </div>
         </div>
         
         
@@ -83,7 +80,7 @@ import { getCategoryList } from '@/api/category'
 import { showToast } from 'vant'
 import defaultImg from '@/assets/product-default.png'
 
-const activeCategory = ref(0)
+const activeCategory = ref(-1)
 const keyword = ref('')
 const showSearch = ref(false)
 const productList = ref([])
@@ -103,9 +100,6 @@ onMounted(async () => {
   // 获取分类列表
   await fetchCategoryList()
   
-  // 获取商品列表
-  await fetchProductList()
-  
   // 标记为已初始化
   isInitialized.value = true
 })
@@ -117,7 +111,10 @@ const fetchCategoryList = async () => {
     const treeData = res.data || []
     
     // 将树形数据转换为扁平数组，只取一级分类
-    const flatCategories = []
+    const flatCategories = [{
+      id: -1,
+      categoryName: '全部商品'
+    }]
     treeData.forEach(category => {
       if (category.level === 1) {
         flatCategories.push({
@@ -136,22 +133,11 @@ const fetchCategoryList = async () => {
 }
 
 // 获取商品列表 - 使用 Vant List 标准分页模式
-const fetchProductList = async (isRefresh = false) => {
-  if (isRefresh) {
-    console.log('fetchProductList: Resetting pagination for refresh')
-    pageNum.value = 1
-    productList.value = []
-    finished.value = false
-    console.log('fetchProductList: Pagination reset complete', { 
-      pageNum: pageNum.value, 
-      productListLength: productList.value.length, 
-      finished: finished.value 
-    })
-  }
+const fetchProductList = async () => {
   
   try {
     const requestParams = {
-      categoryId: activeCategory.value === 0 ? null : activeCategory.value,
+      categoryId: activeCategory.value === -1 ? null : activeCategory.value,
       productName: keyword.value,
       status: 1, // 只显示上架商品
       pageNum: pageNum.value,
@@ -164,17 +150,19 @@ const fetchProductList = async (isRefresh = false) => {
     const newProducts = res.data?.products || []
     const totalCount = res.data?.total || 0
     
-    if (isRefresh) {
-      productList.value = newProducts
-    } else {
-      productList.value = [...productList.value, ...newProducts]
-    }
+    productList.value = [...productList.value, ...newProducts]
     
     total.value = totalCount
-    
+    console.info('fetchProductList => ', {
+      newProducts: newProducts,
+      productList: productList.value,
+      totalCount: totalCount
+    })
     // 判断是否已加载完所有数据
     if (newProducts.length === 0 || productList.value.length >= totalCount) {
       finished.value = true
+    } else {
+      pageNum.value++
     }
     
   } catch (error) {
@@ -187,11 +175,14 @@ const fetchProductList = async (isRefresh = false) => {
 }
 
 // 分类切换
-const onCategoryChange = () => {
-  console.log('onCategoryChange called', { 
+const onCategoryChange = (val) => {
+  console.info('onCategoryChange called', val)
+  console.info('onCategoryChange called', { 
     isInitialized: isInitialized.value, 
-    activeCategory: activeCategory.value 
+    activeCategory: activeCategory.value,
+    val: val
   })
+  activeCategory.value = val
   // 只有在初始化完成后才响应分类切换
   if (isInitialized.value) {
     console.log('Resetting and fetching data for category:', activeCategory.value)
@@ -214,25 +205,25 @@ const resetAndFetch = () => {
   productList.value = []
   finished.value = false
   console.log('Pagination reset:', { pageNum: pageNum.value, productListLength: productList.value.length, finished: finished.value })
-  fetchProductList(true)
 }
 
 // 下拉刷新
 const onRefresh = () => {
   refreshing.value = true
-  fetchProductList(true)
+  pageNum.value = 1
+  productList.value = []
+  finished.value = false
+  fetchProductList()
 }
 
 // 上拉加载更多 - 使用 Vant List 标准模式
 const onLoad = () => {
+  console.info('onLoad called', { finished: finished.value })
   // 如果已经完成加载，直接返回
   if (finished.value) {
     return
   }
-  
-  // 增加页码并获取数据
-  pageNum.value++
-  fetchProductList(false)
+  fetchProductList()
 }
 
 // 加入购物车
