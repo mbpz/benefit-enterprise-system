@@ -20,7 +20,7 @@ import java.util.List;
  */
 @Slf4j
 @Service
-@DubboService(version = "1.0.0", group = "DEFAULT_GROUP")
+@DubboService(version = "1.0.0", group = "DEFAULT_GROUP", interfaceClass = ProjectDubboService.class)
 @RequiredArgsConstructor
 public class ProjectDubboServiceImpl implements ProjectDubboService {
     

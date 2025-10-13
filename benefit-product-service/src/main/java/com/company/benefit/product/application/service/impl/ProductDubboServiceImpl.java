@@ -25,7 +25,7 @@ import java.util.Map;
  */
 @Slf4j
 @Service
-@DubboService(version = "1.0.0", group = "DEFAULT_GROUP")
+@DubboService(version = "1.0.0", group = "DEFAULT_GROUP", interfaceClass = ProductDubboService.class)
 @RequiredArgsConstructor
 public class ProductDubboServiceImpl implements ProductDubboService {
     
@@ -63,9 +63,28 @@ public class ProductDubboServiceImpl implements ProductDubboService {
             Page<Product> page = new Page<>(request.getPageNum(), request.getPageSize());
             Page<Product> result = productRepository.selectPage(page, queryWrapper);
             
-            // 构建响应
+            // 构建响应 - 将Product实体转换为Map
             ProductQueryResponse response = new ProductQueryResponse();
-            response.setProducts(new java.util.ArrayList<>(result.getRecords()));
+            List<Map<String, Object>> productMaps = new ArrayList<>();
+            for (Product product : result.getRecords()) {
+                Map<String, Object> productMap = new HashMap<>();
+                productMap.put("id", product.getId());
+                productMap.put("productName", product.getProductName());
+                productMap.put("productCode", product.getProductCode());
+                productMap.put("price", product.getPrice());
+                productMap.put("originalPrice", product.getOriginalPrice());
+                productMap.put("stock", product.getStock());
+                productMap.put("unit", product.getUnit());
+                productMap.put("imageUrl", product.getImageUrl());
+                productMap.put("description", product.getDescription());
+                productMap.put("specification", product.getSpecification());
+                productMap.put("categoryId", product.getCategoryId());
+                productMap.put("status", product.getStatus());
+                productMap.put("createdAt", product.getCreatedAt());
+                productMap.put("updatedAt", product.getUpdatedAt());
+                productMaps.add(productMap);
+            }
+            response.setProducts(productMaps);
             response.setTotal(result.getTotal());
             response.setPageNum(request.getPageNum());
             response.setPageSize(request.getPageSize());

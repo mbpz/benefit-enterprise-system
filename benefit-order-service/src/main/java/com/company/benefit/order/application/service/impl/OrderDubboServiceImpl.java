@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
  */
 @Slf4j
 @Service
-@DubboService(version = "1.0.0", group = "DEFAULT_GROUP")
+@DubboService(version = "1.0.0", group = "DEFAULT_GROUP", interfaceClass = OrderDubboService.class)
 @RequiredArgsConstructor
 public class OrderDubboServiceImpl implements OrderDubboService {
     

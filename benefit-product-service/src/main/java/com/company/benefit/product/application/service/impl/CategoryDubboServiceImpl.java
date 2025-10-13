@@ -24,7 +24,7 @@ import java.util.Map;
  */
 @Slf4j
 @Service
-@DubboService(version = "1.0.0", group = "DEFAULT_GROUP")
+@DubboService(version = "1.0.0", group = "DEFAULT_GROUP", interfaceClass = CategoryDubboService.class)
 @RequiredArgsConstructor
 public class CategoryDubboServiceImpl implements CategoryDubboService {
     
