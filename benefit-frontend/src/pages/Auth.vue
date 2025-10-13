@@ -2,7 +2,7 @@
   <div class="auth-page">
     <div class="auth-container">
       <div class="logo">
-        <img src="@/assets/logo.png" alt="企业福利平台" />
+        <img src="https://via.placeholder.com/100x100?text=Logo" alt="企业福利平台" />
       </div>
       <h1 class="title">企业福利平台</h1>
       <p class="desc">欢迎使用企业专属福利兑换平台</p>

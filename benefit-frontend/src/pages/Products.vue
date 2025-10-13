@@ -78,7 +78,8 @@ import { useCartStore } from '@/store/cart'
 import { getProductList } from '@/api/product'
 import { getCategoryList } from '@/api/category'
 import { showToast } from 'vant'
-import defaultImg from '@/assets/product-default.png'
+// 使用占位符图片 URL 而不是本地文件
+const defaultImg = 'https://via.placeholder.com/200x200?text=商品图片'
 
 const activeCategory = ref(-1)
 const keyword = ref('')
