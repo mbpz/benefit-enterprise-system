@@ -1,25 +1,8 @@
-# 构建阶段
-FROM node:16-alpine as build-stage
+# 前端项目 Dockerfile - 直接复制已构建的dist目录
+FROM nginx:alpine
 
-WORKDIR /app
-
-# 复制package文件
-COPY package*.json ./
-
-# 安装依赖
-RUN npm ci --only=production
-
-# 复制源代码
-COPY . .
-
-# 构建项目
-RUN npm run build
-
-# 生产阶段
-FROM nginx:alpine as production-stage
-
-# 复制构建结果
-COPY --from=build-stage /app/dist /usr/share/nginx/html
+# 直接复制已构建的dist目录到Nginx默认路径
+COPY dist /usr/share/nginx/html
 
 # 复制nginx配置
 COPY nginx.conf /etc/nginx/conf.d/default.conf
