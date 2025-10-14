@@ -30,15 +30,13 @@ services:
   mysql:
     image: mysql:8.0
     container_name: benefit-mysql
-    env_file:
-      - docker-compose.env
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-      MYSQL_DATABASE: ${MYSQL_DATABASE}
-      MYSQL_USER: ${MYSQL_USERNAME}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: RootPassword123!
+      MYSQL_DATABASE: benefit_system
+      MYSQL_USER: benefit_user
+      MYSQL_PASSWORD: benefit_pass
     ports:
-      - "${MYSQL_EXTERNAL_PORT}:3306"  # MySQL外部访问端口: 20083
+      - "20083:3306"  # MySQL外部访问端口: 20083
     volumes:
       - mysql_data:/var/lib/mysql  # 数据持久化
       - ./sql:/docker-entrypoint-initdb.d  # 初始化SQL脚本
@@ -53,12 +51,8 @@ services:
   redis:
     image: redis:6-alpine
     container_name: benefit-redis
-    env_file:
-      - docker-compose.env
     ports:
-      - "${REDIS_EXTERNAL_PORT}:6379"  # Redis外部访问端口: 20084
-    environment:
-      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - "20084:6379"  # Redis外部访问端口: 20084
     volumes:
       - redis_data:/data  # 数据持久化
     healthcheck:
@@ -73,10 +67,8 @@ services:
   nacos:
     image: nacos/nacos-server:v2.3.1-slim
     container_name: benefit-nacos
-    env_file:
-      - docker-compose.env
     ports:
-      - "${NACOS_EXTERNAL_PORT}:8848"  # Nacos控制台外部访问端口: 20082
+      - "20082:8848"  # Nacos控制台外部访问端口: 20082
       - "9848:9848"  # Nacos gRPC端口 (微服务通信)
     environment:
       - MODE=standalone  # 单机模式
@@ -109,18 +101,16 @@ services:
       context: ./benefit-mall-gateway
       dockerfile: Dockerfile
     container_name: benefit-mall-gateway
-    env_file:
-      - docker-compose.env
     ports:
-      - "${GATEWAY_PORT}:8080"  # 网关外部访问端口
+      - "8080:8080"  # 网关外部访问端口
     environment:
       - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
-      - MYSQL_HOST=${MYSQL_HOST}      # 数据库连接
-      - REDIS_HOST=${REDIS_HOST}     # 缓存连接
-      - JWT_SECRET=${JWT_SECRET}      # JWT密钥
-      - JWT_EXPIRATION=${JWT_EXPIRATION}  # JWT过期时间
-      - NACOS_HOST=${NACOS_HOST}     # 注册中心连接
-      - NACOS_PORT=${NACOS_PORT}
+      - MYSQL_HOST=mysql      # 数据库连接
+      - REDIS_HOST=redis     # 缓存连接
+      - JWT_SECRET=benefit-system-jwt-secret-key-2023      # JWT密钥
+      - JWT_EXPIRATION=86400  # JWT过期时间
+      - NACOS_HOST=nacos     # 注册中心连接
+      - NACOS_PORT=8848
     depends_on:
       mysql:
         condition: service_healthy   # 等待MySQL健康
@@ -289,18 +279,16 @@ services:
       context: ./benefit-backend
       dockerfile: Dockerfile
     container_name: benefit-backend
-    env_file:
-      - docker-compose.env
     ports:
-      - "${ADMIN_SERVICE_PORT}:8086"  # 管理端后端外部访问端口
+      - "8086:8086"  # 管理端后端外部访问端口
     environment:
       - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
-      - MYSQL_HOST=${MYSQL_HOST}      # 数据库连接
-      - REDIS_HOST=${REDIS_HOST}     # 缓存连接
-      - JWT_SECRET=${JWT_SECRET}      # JWT密钥
-      - JWT_EXPIRATION=${JWT_EXPIRATION}  # JWT过期时间
-      - NACOS_HOST=${NACOS_HOST}     # 注册中心连接
-      - NACOS_PORT=${NACOS_PORT}
+      - MYSQL_HOST=mysql      # 数据库连接
+      - REDIS_HOST=redis     # 缓存连接
+      - JWT_SECRET=benefit-system-jwt-secret-key-2023      # JWT密钥
+      - JWT_EXPIRATION=86400  # JWT过期时间
+      - NACOS_HOST=nacos     # 注册中心连接
+      - NACOS_PORT=8848
     depends_on:
       mysql:
         condition: service_healthy   # 等待MySQL健康
@@ -322,12 +310,10 @@ services:
       context: ./benefit-frontend
       dockerfile: Dockerfile
     container_name: benefit-frontend
-    env_file:
-      - docker-compose.env
     ports:
-      - "${FRONTEND_EXTERNAL_PORT}:80"  # 用户端前端外部访问端口: 20081
+      - "20081:80"  # 用户端前端外部访问端口: 20081
     environment:
-      - VITE_API_URL=http://localhost:${GATEWAY_PORT}/api  # API基础URL
+      - VITE_API_URL=http://localhost:8080/api  # API基础URL
     depends_on:
       - benefit-mall-gateway  # 依赖网关服务
 
@@ -340,12 +326,10 @@ services:
       context: ./benefit-admin
       dockerfile: Dockerfile
     container_name: benefit-admin
-    env_file:
-      - docker-compose.env
     ports:
-      - "${ADMIN_FRONTEND_EXTERNAL_PORT}:80"  # 管理端前端外部访问端口: 20080
+      - "20080:80"  # 管理端前端外部访问端口: 20080
     environment:
-      - VITE_API_URL=http://localhost:${ADMIN_SERVICE_PORT}/api  # API基础URL
+      - VITE_API_URL=http://localhost:8086/api  # API基础URL
     depends_on:
       - benefit-backend  # 依赖管理端后端服务
 
