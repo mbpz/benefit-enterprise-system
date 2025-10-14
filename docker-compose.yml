@@ -48,11 +48,10 @@ services:
       timeout: 5s
       retries: 5
 
-  # Nacos注册中心
+  # Nacos注册中心 - 使用官方ARM64兼容镜像
   nacos:
-    image: nacos/nacos-server:v2.1.0
+    image: nacos/nacos-server:v2.3.1-slim
     container_name: benefit-nacos
-    platform: linux/amd64  # 强制使用AMD64架构
     env_file:
       - docker-compose.env
     ports:
@@ -61,9 +60,13 @@ services:
     environment:
       - MODE=standalone
       - SPRING_DATASOURCE_PLATFORM=derby  # 使用Derby嵌入式数据库
-      - JVM_XMS=128m  # 进一步减少内存使用
+      - JVM_XMS=128m   # 适中的内存配置
       - JVM_XMX=128m
       - JVM_XMN=64m
+      - NACOS_AUTH_ENABLE=false  # 禁用认证
+      - NACOS_AUTH_TOKEN=SecretKey012345678901234567890123456789012345678901234567890123456789  # 固定token
+      - NACOS_AUTH_IDENTITY_KEY=nacos  # 身份标识
+      - NACOS_AUTH_IDENTITY_VALUE=nacos  # 身份值
     volumes:
       - nacos_data:/home/nacos/data
     healthcheck:
