@@ -184,11 +184,19 @@ services:
     environment:
       - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
       - MYSQL_HOST=${MYSQL_HOST}      # 数据库连接
+      - MYSQL_PORT=${MYSQL_PORT}      # 数据库端口
+      - MYSQL_DATABASE=${MYSQL_DATABASE}  # 数据库名称
+      - MYSQL_USERNAME=${MYSQL_USERNAME}  # 数据库用户名
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}  # 数据库密码
       - REDIS_HOST=${REDIS_HOST}     # 缓存连接
+      - REDIS_PORT=${REDIS_PORT}     # 缓存端口
+      - REDIS_PASSWORD=${REDIS_PASSWORD}  # 缓存密码
       - JWT_SECRET=${JWT_SECRET}      # JWT密钥
       - JWT_EXPIRATION=${JWT_EXPIRATION}  # JWT过期时间
       - NACOS_HOST=${NACOS_HOST}     # 注册中心连接
       - NACOS_PORT=${NACOS_PORT}
+      - NACOS_USERNAME=${NACOS_USERNAME}  # 注册中心用户名
+      - NACOS_PASSWORD=${NACOS_PASSWORD}  # 注册中心密码
     networks:
       - app-network
     depends_on:
