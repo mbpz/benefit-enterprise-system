@@ -12,7 +12,7 @@ CREATE TABLE `benefit_project` (
   `end_time` DATETIME NOT NULL COMMENT '结束时间',
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  INDEX idx_status_time (status, start_time, end_time)
+  KEY idx_status_time (status, start_time, end_time)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='福利项目表';
 
 -- 商品分类表
@@ -24,8 +24,8 @@ CREATE TABLE `product_category` (
   `status` TINYINT DEFAULT 1 COMMENT '状态: 0-禁用, 1-启用',
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  INDEX idx_parent_status (parent_id, status),
-  INDEX idx_sort_order (sort_order)
+  KEY idx_parent_status (parent_id, status),
+  KEY idx_sort_order (sort_order)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='商品分类表';
 
 -- 商品表
@@ -45,9 +45,9 @@ CREATE TABLE `product` (
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   FOREIGN KEY (category_id) REFERENCES product_category(id),
-  INDEX idx_category_status (category_id, status),
-  INDEX idx_status (status),
-  INDEX idx_product_code (product_code)
+  KEY idx_category_status (category_id, status),
+  KEY idx_status (status),
+  KEY idx_product_code (product_code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='商品表';
 
 -- 福利项目商品关联表
@@ -73,7 +73,7 @@ CREATE TABLE `participant` (
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   FOREIGN KEY (project_id) REFERENCES benefit_project(id),
   UNIQUE KEY uk_project_phone (project_id, phone),
-  INDEX idx_phone (phone)
+  KEY idx_phone (phone)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='参与员工表';
 
 -- 用户地址表
@@ -89,8 +89,8 @@ CREATE TABLE `user_address` (
   `is_default` TINYINT DEFAULT 0 COMMENT '是否默认地址: 0-否, 1-是',
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  INDEX idx_user_openid (user_openid),
-  INDEX idx_is_default (is_default)
+  KEY idx_user_openid (user_openid),
+  KEY idx_is_default (is_default)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户地址表';
 
 -- 购物车表
@@ -118,9 +118,9 @@ CREATE TABLE `order` (
   `paid_at` TIMESTAMP NULL COMMENT '支付时间',
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   FOREIGN KEY (project_id) REFERENCES benefit_project(id),
-  INDEX idx_order_no (order_no),
-  INDEX idx_user_status (user_openid, status),
-  INDEX idx_created_at (created_at)
+  KEY idx_order_no (order_no),
+  KEY idx_user_status (user_openid, status),
+  KEY idx_created_at (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='订单表';
 
 -- 订单商品明细表
@@ -140,13 +140,5 @@ CREATE TABLE `order_item` (
 -- 数据库升级脚本 - 为商品表添加新列
 -- ===========================================
 
--- 为商品表添加新列
-ALTER TABLE `product` 
-ADD COLUMN `product_code` VARCHAR(50) COMMENT '商品编码' AFTER `product_name`,
-ADD COLUMN `unit` VARCHAR(20) COMMENT '计量单位' AFTER `stock`,
-ADD COLUMN `specification` TEXT COMMENT '规格参数' AFTER `description`;
-
--- 为新列添加索引
-ALTER TABLE `product` 
-ADD INDEX idx_product_code (product_code),
-ADD INDEX idx_status (status);
+-- 注意：product_code, unit, specification 列已在表创建时定义
+-- 索引已在表创建时定义，无需重复添加
