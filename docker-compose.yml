@@ -1,14 +1,25 @@
 # ===========================================
 # 企业福利系统 Docker Compose 配置文件
 # ===========================================
-# 本文件定义了完整的微服务架构，包括：
-# - 基础设施服务：MySQL、Redis、Nacos
-# - 微服务：网关、用户、商品、订单、项目、微信服务
-# - 前端服务：用户端前端、管理端前端
-# - 管理端后端：管理端API服务
+# 网络拓扑结构：
+# 外部网络 (Host网络)
+#     ↓
+# Docker自定义网络: app-network
+#     ├── 前端服务: admin, frontend (暴露端口)
+#     ├── 后端网关: backend, mall (内部服务)
+#     ├── 业务服务: order, project, product, wechat, user, shared
+#     └── 基础设施: nacos, mysql, redis (暴露端口)
 # ===========================================
 
 version: '3.8'
+
+# ===========================================
+# 自定义网络配置
+# ===========================================
+networks:
+  app-network:
+    driver: bridge
+    name: benefit-app-network
 
 # ===========================================
 # 外部访问端口映射说明
@@ -27,6 +38,7 @@ services:
   
   # MySQL数据库服务
   # 用途: 存储应用数据、用户信息、商品信息等
+  # 网络: 加入app-network，对外暴露端口20083
   mysql:
     image: mysql:8.0
     container_name: benefit-mysql
@@ -41,6 +53,8 @@ services:
       - mysql_data:/var/lib/mysql  # 数据持久化
       - ./sql:/docker-entrypoint-initdb.d  # 初始化SQL脚本
     command: --default-authentication-plugin=mysql_native_password
+    networks:
+      - app-network
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
       timeout: 20s
@@ -48,6 +62,7 @@ services:
 
   # Redis缓存服务
   # 用途: 缓存用户会话、商品信息、临时数据等
+  # 网络: 加入app-network，对外暴露端口20084
   redis:
     image: redis:6-alpine
     container_name: benefit-redis
@@ -55,6 +70,8 @@ services:
       - "20084:6379"  # Redis外部访问端口: 20084
     volumes:
       - redis_data:/data  # 数据持久化
+    networks:
+      - app-network
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -63,6 +80,7 @@ services:
 
   # Nacos服务注册与发现中心
   # 用途: 微服务注册、配置管理、服务发现
+  # 网络: 加入app-network，对外暴露端口20082
   # 注意: 使用官方ARM64兼容镜像，解决Apple Silicon Mac兼容性问题
   nacos:
     image: nacos/nacos-server:v2.3.1-slim
@@ -82,6 +100,8 @@ services:
       - NACOS_AUTH_IDENTITY_VALUE=nacos  # 身份值
     volumes:
       - nacos_data:/home/nacos/data  # 配置数据持久化
+    networks:
+      - app-network
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8848/nacos/v1/console/health/readiness"]
       interval: 30s
@@ -95,6 +115,7 @@ services:
   
   # API网关服务
   # 用途: 统一入口、路由转发、负载均衡、跨域处理
+  # 网络: 加入app-network，内部服务，不暴露外部端口
   # 端口: 8080 (内部) -> 外部端口由GATEWAY_PORT决定
   benefit-mall-gateway:
     build:
@@ -111,6 +132,8 @@ services:
       - JWT_EXPIRATION=86400  # JWT过期时间
       - NACOS_HOST=nacos     # 注册中心连接
       - NACOS_PORT=8848
+    networks:
+      - app-network
     depends_on:
       mysql:
         condition: service_healthy   # 等待MySQL健康
@@ -121,6 +144,7 @@ services:
 
   # 用户服务
   # 用途: 用户注册、登录、权限管理、用户信息管理
+  # 网络: 加入app-network，内部服务
   # 端口: 8081 (内部) -> 外部端口由USER_SERVICE_PORT决定
   benefit-user-service:
     build:
@@ -139,6 +163,8 @@ services:
       - JWT_EXPIRATION=${JWT_EXPIRATION}  # JWT过期时间
       - NACOS_HOST=${NACOS_HOST}     # 注册中心连接
       - NACOS_PORT=${NACOS_PORT}
+    networks:
+      - app-network
     depends_on:
       mysql:
         condition: service_healthy   # 等待MySQL健康
@@ -149,6 +175,7 @@ services:
 
   # 商品服务
   # 用途: 商品管理、分类管理、库存管理、商品搜索
+  # 网络: 加入app-network，内部服务
   # 端口: 8082 (内部) -> 外部端口由PRODUCT_SERVICE_PORT决定
   benefit-product-service:
     build:
@@ -167,6 +194,8 @@ services:
       - JWT_EXPIRATION=${JWT_EXPIRATION}  # JWT过期时间
       - NACOS_HOST=${NACOS_HOST}     # 注册中心连接
       - NACOS_PORT=${NACOS_PORT}
+    networks:
+      - app-network
     depends_on:
       mysql:
         condition: service_healthy   # 等待MySQL健康
@@ -177,6 +206,7 @@ services:
 
   # 订单服务
   # 用途: 订单管理、支付处理、订单状态跟踪
+  # 网络: 加入app-network，内部服务
   # 端口: 8083 (内部) -> 外部端口由ORDER_SERVICE_PORT决定
   # 依赖: 需要商品服务先启动
   benefit-order-service:
@@ -196,6 +226,8 @@ services:
       - JWT_EXPIRATION=${JWT_EXPIRATION}  # JWT过期时间
       - NACOS_HOST=${NACOS_HOST}     # 注册中心连接
       - NACOS_PORT=${NACOS_PORT}
+    networks:
+      - app-network
     depends_on:
       mysql:
         condition: service_healthy   # 等待MySQL健康
@@ -208,6 +240,7 @@ services:
 
   # 项目服务
   # 用途: 项目管理、项目配置、项目状态管理
+  # 网络: 加入app-network，内部服务
   # 端口: 8084 (内部) -> 外部端口由PROJECT_SERVICE_PORT决定
   benefit-project-service:
     build:
@@ -226,6 +259,8 @@ services:
       - JWT_EXPIRATION=${JWT_EXPIRATION}  # JWT过期时间
       - NACOS_HOST=${NACOS_HOST}     # 注册中心连接
       - NACOS_PORT=${NACOS_PORT}
+    networks:
+      - app-network
     depends_on:
       mysql:
         condition: service_healthy
@@ -236,6 +271,7 @@ services:
 
   # 微信服务
   # 用途: 微信小程序API、微信支付、微信登录、消息推送
+  # 网络: 加入app-network，内部服务
   # 端口: 8085 (内部) -> 外部端口由WECHAT_SERVICE_PORT决定
   benefit-wechat-service:
     build:
@@ -259,6 +295,8 @@ services:
       - WECHAT_APP_SECRET=${WECHAT_APP_SECRET}  # 微信小程序AppSecret
       - WECHAT_MCH_ID=${WECHAT_MCH_ID}        # 微信商户号
       - WECHAT_MCH_KEY=${WECHAT_MCH_KEY}      # 微信商户密钥
+    networks:
+      - app-network
     depends_on:
       mysql:
         condition: service_healthy   # 等待MySQL健康
@@ -273,6 +311,7 @@ services:
   
   # 管理端后端服务
   # 用途: 管理端API、管理员功能、系统配置、数据统计
+  # 网络: 加入app-network，内部服务
   # 端口: 8086 (内部) -> 外部端口由ADMIN_SERVICE_PORT决定
   benefit-backend:
     build:
@@ -284,11 +323,28 @@ services:
     environment:
       - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
       - MYSQL_HOST=mysql      # 数据库连接
+      - MYSQL_PORT=3306       # 数据库端口
+      - MYSQL_DATABASE=benefit_system  # 数据库名称
+      - MYSQL_USERNAME=benefit_user    # 数据库用户名
+      - MYSQL_PASSWORD=benefit_pass   # 数据库密码
       - REDIS_HOST=redis     # 缓存连接
+      - REDIS_PORT=6379      # 缓存端口
+      - REDIS_PASSWORD=      # 缓存密码（空）
       - JWT_SECRET=benefit-system-jwt-secret-key-2023      # JWT密钥
       - JWT_EXPIRATION=86400  # JWT过期时间
       - NACOS_HOST=nacos     # 注册中心连接
-      - NACOS_PORT=8848
+      - NACOS_PORT=8848      # 注册中心端口
+      - NACOS_USERNAME=nacos # 注册中心用户名
+      - NACOS_PASSWORD=nacos # 注册中心密码
+      - WECHAT_MP_APPID=your_app_id      # 微信小程序AppID
+      - WECHAT_MP_APPSECRET=your_app_secret  # 微信小程序AppSecret
+      - WECHAT_TOKEN=your_token         # 微信Token
+      - WECHAT_AES_KEY=your_aes_key      # 微信AES密钥
+      - WECHAT_MCH_ID=your_mch_id        # 微信商户号
+      - WECHAT_PAY_KEY=your_pay_key      # 微信支付密钥
+      - WECHAT_PAY_NOTIFY_URL=http://localhost:8086/api/wechat/pay/notify  # 微信支付回调URL
+    networks:
+      - app-network
     depends_on:
       mysql:
         condition: service_healthy   # 等待MySQL健康
@@ -303,6 +359,7 @@ services:
   
   # 用户端前端服务 (H5)
   # 用途: 用户端界面、商品浏览、订单管理、用户中心
+  # 网络: 加入app-network，对外暴露端口20081
   # 端口: 80 (内部) -> 外部端口由FRONTEND_EXTERNAL_PORT决定
   # API路由: 通过nginx代理到网关服务
   frontend:
@@ -314,11 +371,14 @@ services:
       - "20081:80"  # 用户端前端外部访问端口: 20081
     environment:
       - VITE_API_URL=http://localhost:8080/api  # API基础URL
+    networks:
+      - app-network
     depends_on:
       - benefit-mall-gateway  # 依赖网关服务
 
   # 管理端前端服务 (PC)
   # 用途: 管理端界面、系统管理、数据统计、用户管理
+  # 网络: 加入app-network，对外暴露端口20080
   # 端口: 80 (内部) -> 外部端口由ADMIN_FRONTEND_EXTERNAL_PORT决定
   # API路由: 通过nginx代理到管理端后端服务
   admin:
@@ -330,6 +390,8 @@ services:
       - "20080:80"  # 管理端前端外部访问端口: 20080
     environment:
       - VITE_API_URL=http://localhost:8086/api  # API基础URL
+    networks:
+      - app-network
     depends_on:
       - benefit-backend  # 依赖管理端后端服务
 
