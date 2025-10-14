@@ -11,7 +11,6 @@
 #     └── 基础设施: nacos, mysql, redis (暴露端口)
 # ===========================================
 
-version: '3.8'
 
 # ===========================================
 # 自定义网络配置
@@ -51,7 +50,7 @@ services:
       - "20083:3306"  # MySQL外部访问端口: 20083
     volumes:
       - mysql_data:/var/lib/mysql  # 数据持久化
-      - ./sql:/docker-entrypoint-initdb.d  # 初始化SQL脚本
+      - ./benefit-backend/sql:/docker-entrypoint-initdb.d  # 初始化SQL脚本
     command: --default-authentication-plugin=mysql_native_password
     networks:
       - app-network
@@ -151,8 +150,6 @@ services:
       context: ./benefit-user-service
       dockerfile: Dockerfile
     container_name: benefit-user-service
-    env_file:
-      - docker-compose.env
     ports:
       - "${USER_SERVICE_PORT}:8081"  # 用户服务外部访问端口
     environment:
@@ -182,8 +179,6 @@ services:
       context: ./benefit-product-service
       dockerfile: Dockerfile
     container_name: benefit-product-service
-    env_file:
-      - docker-compose.env
     ports:
       - "${PRODUCT_SERVICE_PORT}:8082"  # 商品服务外部访问端口
     environment:
@@ -214,8 +209,6 @@ services:
       context: ./benefit-order-service
       dockerfile: Dockerfile
     container_name: benefit-order-service
-    env_file:
-      - docker-compose.env
     ports:
       - "${ORDER_SERVICE_PORT}:8083"  # 订单服务外部访问端口
     environment:
@@ -247,8 +240,6 @@ services:
       context: ./benefit-project-service
       dockerfile: Dockerfile
     container_name: benefit-project-service
-    env_file:
-      - docker-compose.env
     ports:
       - "${PROJECT_SERVICE_PORT}:8084"  # 项目服务外部访问端口
     environment:
@@ -278,8 +269,6 @@ services:
       context: ./benefit-wechat-service
       dockerfile: Dockerfile
     container_name: benefit-wechat-service
-    env_file:
-      - docker-compose.env
     ports:
       - "${WECHAT_SERVICE_PORT}:8085"  # 微信服务外部访问端口
     environment:
