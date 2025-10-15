@@ -86,7 +86,8 @@ services:
     container_name: benefit-nacos
     ports:
       - "20082:8848"  # Nacos控制台对外暴露端口: 20082，供外部浏览器访问管理后台
-      # - "9848:9848"   # gRPC端口仅供app-network内使用，无需暴露到主机
+    expose:
+      - "9848"        # gRPC端口仅供app-network内使用，无需暴露到主机
     environment:
       - MODE=standalone  # 单机模式
       - SPRING_DATASOURCE_PLATFORM=derby  # 使用Derby嵌入式数据库
@@ -127,6 +128,8 @@ services:
       dockerfile: Dockerfile
     container_name: benefit-user-service
     # 不暴露外部端口，仅内部服务
+    expose:
+      - "8080"        # 仅在app-network内部暴露网关端口
     environment:
       - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
       - MYSQL_HOST=${MYSQL_HOST}      # 数据库连接
@@ -160,6 +163,8 @@ services:
       dockerfile: Dockerfile
     container_name: benefit-product-service
     # 不暴露外部端口，仅内部服务
+    expose:
+      - "8080"        # 仅在app-network内部暴露网关端口
     environment:
       - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
       - MYSQL_HOST=${MYSQL_HOST}      # 数据库连接
@@ -202,6 +207,8 @@ services:
       dockerfile: Dockerfile
     container_name: benefit-order-service
     # 不暴露外部端口，仅内部服务
+    expose:
+      - "8080"        # 仅在app-network内部暴露网关端口
     environment:
       - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
       - MYSQL_HOST=${MYSQL_HOST}      # 数据库连接
@@ -237,6 +244,8 @@ services:
       dockerfile: Dockerfile
     container_name: benefit-project-service
     # 不暴露外部端口，仅内部服务
+    expose:
+      - "8080"        # 仅在app-network内部暴露网关端口
     environment:
       - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
       - MYSQL_HOST=${MYSQL_HOST}      # 数据库连接
@@ -270,6 +279,8 @@ services:
       dockerfile: Dockerfile
     container_name: benefit-wechat-service
     # 不暴露外部端口，仅内部服务
+    expose:
+      - "8080"        # 仅在app-network内部暴露网关端口
     environment:
       - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
       - MYSQL_HOST=${MYSQL_HOST}      # 数据库连接
@@ -308,7 +319,7 @@ services:
       dockerfile: Dockerfile
     container_name: benefit-mall-gateway
     ports:
-      - "8080:8081"  # 网关外部访问端口
+      - "20086:8080"  # 网关外部访问端口
     environment:
       - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
       - MYSQL_HOST=mysql      # 数据库连接
@@ -326,6 +337,16 @@ services:
         condition: service_healthy  # 等待Redis健康
       nacos:
         condition: service_healthy   # 等待Nacos健康
+      benefit-user-service:
+        condition: service_started   # 等待用户服务启动
+      benefit-product-service:
+        condition: service_started   # 等待商品服务启动
+      benefit-order-service:
+        condition: service_started   # 等待订单服务启动
+      benefit-project-service:
+        condition: service_started   # 等待项目服务启动
+      benefit-wechat-service:
+        condition: service_started   # 等待微信服务启动
 
   # ===========================================
   # 管理端后端服务
@@ -341,7 +362,7 @@ services:
       dockerfile: Dockerfile
     container_name: benefit-backend
     ports:
-      - "8086:8086"  # 管理端后端外部访问端口
+      - "20085:8080"  # 管理端后端外部访问端口
     environment:
       - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
       - MYSQL_HOST=mysql      # 数据库连接
@@ -374,6 +395,16 @@ services:
         condition: service_healthy   # 等待Redis健康
       nacos:
         condition: service_healthy   # 等待Nacos健康
+      benefit-user-service:
+        condition: service_started   # 等待用户服务启动
+      benefit-product-service:
+        condition: service_started   # 等待商品服务启动
+      benefit-order-service:
+        condition: service_started   # 等待订单服务启动
+      benefit-project-service:
+        condition: service_started   # 等待项目服务启动
+      benefit-wechat-service:
+        condition: service_started   # 等待微信服务启动
 
   # ===========================================
   # 前端服务
@@ -393,7 +424,7 @@ services:
       - "20081:80"  # 用户端前端外部访问端口: 20081
     environment:
       # 注意：此处VITE_API_URL指向app-network内的benefit-mall-gateway容器
-      - VITE_API_URL=http://benefit-mall-gateway:8080/api  # API基础URL(指向网关容器)
+      - VITE_API_URL=http://benefit-mall-gateway:20086/api  # API基础URL(指向网关容器)
     networks:
       - app-network
     depends_on:
@@ -413,7 +444,7 @@ services:
       - "20080:80"  # 管理端前端外部访问端口: 20080（供浏览器打开web页面）
     environment:
       # 注意：此处VITE_API_URL指向app-network内的benefit-backend容器名，以便容器内通信
-      - VITE_API_URL=http://benefit-backend:8086/api  # API基础URL(指向后端服务容器)
+      - VITE_API_URL=http://benefit-backend:20085/api  # API基础URL(指向后端服务容器)
     networks:
       - app-network
     depends_on:
