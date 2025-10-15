@@ -47,13 +47,13 @@ services:
       MYSQL_USER: benefit_user
       MYSQL_PASSWORD: benefit_pass
     ports:
-      - "20083:3306"  # MySQL外部访问端口: 20083
+      - "20083:3306"  # MySQL外部访问端口: 20083（用于主机/外部访问）
     volumes:
       - mysql_data:/var/lib/mysql  # 数据持久化
       - ./benefit-backend/sql:/docker-entrypoint-initdb.d  # 初始化SQL脚本
     command: --default-authentication-plugin=mysql_native_password
     networks:
-      - app-network
+      - app-network  # 3306端口在app-network网络内可供其它容器访问
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
       timeout: 20s
@@ -85,8 +85,8 @@ services:
     image: nacos/nacos-server:v2.3.1-slim
     container_name: benefit-nacos
     ports:
-      - "20082:8848"  # Nacos控制台外部访问端口: 20082
-      - "9848:9848"  # Nacos gRPC端口 (微服务通信)
+      - "20082:8848"  # Nacos控制台对外暴露端口: 20082，供外部浏览器访问管理后台
+      # - "9848:9848"   # gRPC端口仅供app-network内使用，无需暴露到主机
     environment:
       - MODE=standalone  # 单机模式
       - SPRING_DATASOURCE_PLATFORM=derby  # 使用Derby嵌入式数据库
@@ -111,18 +111,204 @@ services:
   # ===========================================
   # 微服务架构
   # ===========================================
-  
+
+  # 用户服务
+  # 用途: 用户注册、登录、权限管理、用户信息管理
+  # 网络: 加入app-network，内部服务
+  # 端口: 8081 (内部) -> 外部端口由USER_SERVICE_PORT决定
+  # 用户服务
+  # 用途: 用户注册、登录、权限管理、用户信息管理
+  # 网络: 加入app-network，内部服务
+  # 端口: 8081 (内部，不暴露外部端口)
+  # 说明: Dubbo接口自注册到Nacos，供benefit-mall-gateway/benefit-backend等其它服务通过app-network调用
+  benefit-user-service:
+    build:
+      context: ./benefit-user-service
+      dockerfile: Dockerfile
+    container_name: benefit-user-service
+    # 不暴露外部端口，仅内部服务
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
+      - MYSQL_HOST=${MYSQL_HOST}      # 数据库连接
+      - REDIS_HOST=${REDIS_HOST}     # 缓存连接
+      - JWT_SECRET=${JWT_SECRET}      # JWT密钥
+      - JWT_EXPIRATION=${JWT_EXPIRATION}  # JWT过期时间
+      - NACOS_HOST=${NACOS_HOST}     # 注册中心连接(Dubbo服务注册)
+      - NACOS_PORT=${NACOS_PORT}
+      - DUBBO_APPLICATION_NAME=benefit-user-service
+      - DUBBO_REGISTRY_ADDRESS=nacos://${NACOS_HOST}:${NACOS_PORT}
+      - DUBBO_PROTOCOL_NAME=dubbo
+      - DUBBO_PROTOCOL_PORT=20881
+    networks:
+      - app-network
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
+
+  # 商品服务
+  # 用途: 商品管理、分类管理、库存管理、商品搜索
+  # 网络: 加入app-network，内部服务
+  # 端口: 8082 (内部，不暴露外部端口)
+  # 说明: Dubbo接口自注册到Nacos，供benefit-mall-gateway/benefit-backend等其它服务通过app-network调用
+  benefit-product-service:
+    build:
+      context: ./benefit-product-service
+      dockerfile: Dockerfile
+    container_name: benefit-product-service
+    # 不暴露外部端口，仅内部服务
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
+      - MYSQL_HOST=${MYSQL_HOST}      # 数据库连接
+      - MYSQL_PORT=${MYSQL_PORT}      # 数据库端口
+      - MYSQL_DATABASE=${MYSQL_DATABASE}  # 数据库名称
+      - MYSQL_USERNAME=${MYSQL_USERNAME}  # 数据库用户名
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}  # 数据库密码
+      - REDIS_HOST=${REDIS_HOST}     # 缓存连接
+      - REDIS_PORT=${REDIS_PORT}     # 缓存端口
+      - REDIS_PASSWORD=${REDIS_PASSWORD}  # 缓存密码
+      - JWT_SECRET=${JWT_SECRET}      # JWT密钥
+      - JWT_EXPIRATION=${JWT_EXPIRATION}  # JWT过期时间
+      - NACOS_HOST=${NACOS_HOST}     # 注册中心连接(Dubbo服务注册)
+      - NACOS_PORT=${NACOS_PORT}
+      - NACOS_USERNAME=${NACOS_USERNAME}  # 注册中心用户名
+      - NACOS_PASSWORD=${NACOS_PASSWORD}  # 注册中心密码
+      - DUBBO_APPLICATION_NAME=benefit-product-service
+      - DUBBO_REGISTRY_ADDRESS=nacos://${NACOS_HOST}:${NACOS_PORT}
+      - DUBBO_PROTOCOL_NAME=dubbo
+      - DUBBO_PROTOCOL_PORT=20882
+    networks:
+      - app-network
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
+
+  # 订单服务
+  # 用途: 订单管理、支付处理、订单状态跟踪
+  # 网络: 加入app-network，内部服务
+  # 端口: 8083 (内部，不暴露外部端口)
+  # 依赖: 需要商品服务先启动
+  # 说明: Dubbo接口自注册到Nacos，供benefit-mall-gateway/benefit-backend等其它服务通过app-network调用
+  benefit-order-service:
+    build:
+      context: ./benefit-order-service
+      dockerfile: Dockerfile
+    container_name: benefit-order-service
+    # 不暴露外部端口，仅内部服务
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
+      - MYSQL_HOST=${MYSQL_HOST}      # 数据库连接
+      - REDIS_HOST=${REDIS_HOST}     # 缓存连接
+      - JWT_SECRET=${JWT_SECRET}      # JWT密钥
+      - JWT_EXPIRATION=${JWT_EXPIRATION}  # JWT过期时间
+      - NACOS_HOST=${NACOS_HOST}     # 注册中心连接(Dubbo服务注册)
+      - NACOS_PORT=${NACOS_PORT}
+      - DUBBO_APPLICATION_NAME=benefit-order-service
+      - DUBBO_REGISTRY_ADDRESS=nacos://${NACOS_HOST}:${NACOS_PORT}
+      - DUBBO_PROTOCOL_NAME=dubbo
+      - DUBBO_PROTOCOL_PORT=20883
+    networks:
+      - app-network
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
+      benefit-product-service:
+        condition: service_started
+
+  # 项目服务
+  # 用途: 项目管理、项目配置、项目状态管理
+  # 网络: 加入app-network，内部服务
+  # 端口: 8084 (内部，不暴露外部端口)
+  # 说明: Dubbo接口自注册到Nacos，供benefit-mall-gateway/benefit-backend等其它服务通过app-network调用
+  benefit-project-service:
+    build:
+      context: ./benefit-project-service
+      dockerfile: Dockerfile
+    container_name: benefit-project-service
+    # 不暴露外部端口，仅内部服务
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
+      - MYSQL_HOST=${MYSQL_HOST}      # 数据库连接
+      - REDIS_HOST=${REDIS_HOST}     # 缓存连接
+      - JWT_SECRET=${JWT_SECRET}      # JWT密钥
+      - JWT_EXPIRATION=${JWT_EXPIRATION}  # JWT过期时间
+      - NACOS_HOST=${NACOS_HOST}     # 注册中心连接(Dubbo服务注册)
+      - NACOS_PORT=${NACOS_PORT}
+      - DUBBO_APPLICATION_NAME=benefit-project-service
+      - DUBBO_REGISTRY_ADDRESS=nacos://${NACOS_HOST}:${NACOS_PORT}
+      - DUBBO_PROTOCOL_NAME=dubbo
+      - DUBBO_PROTOCOL_PORT=20884
+    networks:
+      - app-network
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
+
+  # 微信服务
+  # 用途: 微信小程序API、微信支付、微信登录、消息推送
+  # 网络: 加入app-network，内部服务
+  # 端口: 8085 (内部，不暴露外部端口)
+  # 说明: Dubbo接口自注册到Nacos，供benefit-mall-gateway/benefit-backend等其它服务通过app-network调用
+  benefit-wechat-service:
+    build:
+      context: ./benefit-wechat-service
+      dockerfile: Dockerfile
+    container_name: benefit-wechat-service
+    # 不暴露外部端口，仅内部服务
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
+      - MYSQL_HOST=${MYSQL_HOST}      # 数据库连接
+      - REDIS_HOST=${REDIS_HOST}     # 缓存连接
+      - JWT_SECRET=${JWT_SECRET}      # JWT密钥
+      - JWT_EXPIRATION=${JWT_EXPIRATION}  # JWT过期时间
+      - NACOS_HOST=${NACOS_HOST}     # 注册中心连接(Dubbo服务注册)
+      - NACOS_PORT=${NACOS_PORT}
+      - DUBBO_APPLICATION_NAME=benefit-wechat-service
+      - DUBBO_REGISTRY_ADDRESS=nacos://${NACOS_HOST}:${NACOS_PORT}
+      - DUBBO_PROTOCOL_NAME=dubbo
+      - DUBBO_PROTOCOL_PORT=20885
+      # 微信配置
+      - WECHAT_APP_ID=${WECHAT_APP_ID}        # 微信小程序AppID
+      - WECHAT_APP_SECRET=${WECHAT_APP_SECRET}  # 微信小程序AppSecret
+      - WECHAT_MCH_ID=${WECHAT_MCH_ID}        # 微信商户号
+      - WECHAT_MCH_KEY=${WECHAT_MCH_KEY}      # 微信商户密钥
+    networks:
+      - app-network
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
+
+   
   # API网关服务
   # 用途: 统一入口、路由转发、负载均衡、跨域处理
-  # 网络: 加入app-network，内部服务，不暴露外部端口
-  # 端口: 8080 (内部) -> 外部端口由GATEWAY_PORT决定
+  # 网络: 加入app-network，同时暴露外部端口供前端调用
+  # 端口: 8081 (内部) -> 外部端口8080
   benefit-mall-gateway:
     build:
       context: ./benefit-mall-gateway
       dockerfile: Dockerfile
     container_name: benefit-mall-gateway
     ports:
-      - "8080:8080"  # 网关外部访问端口
+      - "8080:8081"  # 网关外部访问端口
     environment:
       - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
       - MYSQL_HOST=mysql      # 数据库连接
@@ -141,175 +327,14 @@ services:
       nacos:
         condition: service_healthy   # 等待Nacos健康
 
-  # 用户服务
-  # 用途: 用户注册、登录、权限管理、用户信息管理
-  # 网络: 加入app-network，内部服务
-  # 端口: 8081 (内部) -> 外部端口由USER_SERVICE_PORT决定
-  benefit-user-service:
-    build:
-      context: ./benefit-user-service
-      dockerfile: Dockerfile
-    container_name: benefit-user-service
-    ports:
-      - "${USER_SERVICE_PORT}:8081"  # 用户服务外部访问端口
-    environment:
-      - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
-      - MYSQL_HOST=${MYSQL_HOST}      # 数据库连接
-      - REDIS_HOST=${REDIS_HOST}     # 缓存连接
-      - JWT_SECRET=${JWT_SECRET}      # JWT密钥
-      - JWT_EXPIRATION=${JWT_EXPIRATION}  # JWT过期时间
-      - NACOS_HOST=${NACOS_HOST}     # 注册中心连接
-      - NACOS_PORT=${NACOS_PORT}
-    networks:
-      - app-network
-    depends_on:
-      mysql:
-        condition: service_healthy   # 等待MySQL健康
-      redis:
-        condition: service_healthy   # 等待Redis健康
-      nacos:
-        condition: service_healthy   # 等待Nacos健康
-
-  # 商品服务
-  # 用途: 商品管理、分类管理、库存管理、商品搜索
-  # 网络: 加入app-network，内部服务
-  # 端口: 8082 (内部) -> 外部端口由PRODUCT_SERVICE_PORT决定
-  benefit-product-service:
-    build:
-      context: ./benefit-product-service
-      dockerfile: Dockerfile
-    container_name: benefit-product-service
-    ports:
-      - "${PRODUCT_SERVICE_PORT}:8082"  # 商品服务外部访问端口
-    environment:
-      - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
-      - MYSQL_HOST=${MYSQL_HOST}      # 数据库连接
-      - MYSQL_PORT=${MYSQL_PORT}      # 数据库端口
-      - MYSQL_DATABASE=${MYSQL_DATABASE}  # 数据库名称
-      - MYSQL_USERNAME=${MYSQL_USERNAME}  # 数据库用户名
-      - MYSQL_PASSWORD=${MYSQL_PASSWORD}  # 数据库密码
-      - REDIS_HOST=${REDIS_HOST}     # 缓存连接
-      - REDIS_PORT=${REDIS_PORT}     # 缓存端口
-      - REDIS_PASSWORD=${REDIS_PASSWORD}  # 缓存密码
-      - JWT_SECRET=${JWT_SECRET}      # JWT密钥
-      - JWT_EXPIRATION=${JWT_EXPIRATION}  # JWT过期时间
-      - NACOS_HOST=${NACOS_HOST}     # 注册中心连接
-      - NACOS_PORT=${NACOS_PORT}
-      - NACOS_USERNAME=${NACOS_USERNAME}  # 注册中心用户名
-      - NACOS_PASSWORD=${NACOS_PASSWORD}  # 注册中心密码
-    networks:
-      - app-network
-    depends_on:
-      mysql:
-        condition: service_healthy   # 等待MySQL健康
-      redis:
-        condition: service_healthy   # 等待Redis健康
-      nacos:
-        condition: service_healthy   # 等待Nacos健康
-
-  # 订单服务
-  # 用途: 订单管理、支付处理、订单状态跟踪
-  # 网络: 加入app-network，内部服务
-  # 端口: 8083 (内部) -> 外部端口由ORDER_SERVICE_PORT决定
-  # 依赖: 需要商品服务先启动
-  benefit-order-service:
-    build:
-      context: ./benefit-order-service
-      dockerfile: Dockerfile
-    container_name: benefit-order-service
-    ports:
-      - "${ORDER_SERVICE_PORT}:8083"  # 订单服务外部访问端口
-    environment:
-      - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
-      - MYSQL_HOST=${MYSQL_HOST}      # 数据库连接
-      - REDIS_HOST=${REDIS_HOST}     # 缓存连接
-      - JWT_SECRET=${JWT_SECRET}      # JWT密钥
-      - JWT_EXPIRATION=${JWT_EXPIRATION}  # JWT过期时间
-      - NACOS_HOST=${NACOS_HOST}     # 注册中心连接
-      - NACOS_PORT=${NACOS_PORT}
-    networks:
-      - app-network
-    depends_on:
-      mysql:
-        condition: service_healthy   # 等待MySQL健康
-      redis:
-        condition: service_healthy   # 等待Redis健康
-      nacos:
-        condition: service_healthy   # 等待Nacos健康
-      benefit-product-service:
-        condition: service_started   # 等待商品服务启动
-
-  # 项目服务
-  # 用途: 项目管理、项目配置、项目状态管理
-  # 网络: 加入app-network，内部服务
-  # 端口: 8084 (内部) -> 外部端口由PROJECT_SERVICE_PORT决定
-  benefit-project-service:
-    build:
-      context: ./benefit-project-service
-      dockerfile: Dockerfile
-    container_name: benefit-project-service
-    ports:
-      - "${PROJECT_SERVICE_PORT}:8084"  # 项目服务外部访问端口
-    environment:
-      - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
-      - MYSQL_HOST=${MYSQL_HOST}      # 数据库连接
-      - REDIS_HOST=${REDIS_HOST}     # 缓存连接
-      - JWT_SECRET=${JWT_SECRET}      # JWT密钥
-      - JWT_EXPIRATION=${JWT_EXPIRATION}  # JWT过期时间
-      - NACOS_HOST=${NACOS_HOST}     # 注册中心连接
-      - NACOS_PORT=${NACOS_PORT}
-    networks:
-      - app-network
-    depends_on:
-      mysql:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      nacos:
-        condition: service_healthy
-
-  # 微信服务
-  # 用途: 微信小程序API、微信支付、微信登录、消息推送
-  # 网络: 加入app-network，内部服务
-  # 端口: 8085 (内部) -> 外部端口由WECHAT_SERVICE_PORT决定
-  benefit-wechat-service:
-    build:
-      context: ./benefit-wechat-service
-      dockerfile: Dockerfile
-    container_name: benefit-wechat-service
-    ports:
-      - "${WECHAT_SERVICE_PORT}:8085"  # 微信服务外部访问端口
-    environment:
-      - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
-      - MYSQL_HOST=${MYSQL_HOST}      # 数据库连接
-      - REDIS_HOST=${REDIS_HOST}     # 缓存连接
-      - JWT_SECRET=${JWT_SECRET}      # JWT密钥
-      - JWT_EXPIRATION=${JWT_EXPIRATION}  # JWT过期时间
-      - NACOS_HOST=${NACOS_HOST}     # 注册中心连接
-      - NACOS_PORT=${NACOS_PORT}
-      # 微信配置
-      - WECHAT_APP_ID=${WECHAT_APP_ID}        # 微信小程序AppID
-      - WECHAT_APP_SECRET=${WECHAT_APP_SECRET}  # 微信小程序AppSecret
-      - WECHAT_MCH_ID=${WECHAT_MCH_ID}        # 微信商户号
-      - WECHAT_MCH_KEY=${WECHAT_MCH_KEY}      # 微信商户密钥
-    networks:
-      - app-network
-    depends_on:
-      mysql:
-        condition: service_healthy   # 等待MySQL健康
-      redis:
-        condition: service_healthy   # 等待Redis健康
-      nacos:
-        condition: service_healthy   # 等待Nacos健康
-
   # ===========================================
   # 管理端后端服务
   # ===========================================
   
   # 管理端后端服务
   # 用途: 管理端API、管理员功能、系统配置、数据统计
-  # 网络: 加入app-network，内部服务
-  # 端口: 8086 (内部) -> 外部端口由ADMIN_SERVICE_PORT决定
+  # 网络: 加入app-network，同时暴露外部端口供管理端前端调用
+  # 端口: 8086 (内部) -> 外部端口8086
   benefit-backend:
     build:
       context: ./benefit-backend
@@ -367,7 +392,8 @@ services:
     ports:
       - "20081:80"  # 用户端前端外部访问端口: 20081
     environment:
-      - VITE_API_URL=http://localhost:8080/api  # API基础URL
+      # 注意：此处VITE_API_URL指向app-network内的benefit-mall-gateway容器
+      - VITE_API_URL=http://benefit-mall-gateway:8080/api  # API基础URL(指向网关容器)
     networks:
       - app-network
     depends_on:
@@ -384,9 +410,10 @@ services:
       dockerfile: Dockerfile
     container_name: benefit-admin
     ports:
-      - "20080:80"  # 管理端前端外部访问端口: 20080
+      - "20080:80"  # 管理端前端外部访问端口: 20080（供浏览器打开web页面）
     environment:
-      - VITE_API_URL=http://localhost:8086/api  # API基础URL
+      # 注意：此处VITE_API_URL指向app-network内的benefit-backend容器名，以便容器内通信
+      - VITE_API_URL=http://benefit-backend:8086/api  # API基础URL(指向后端服务容器)
     networks:
       - app-network
     depends_on:
