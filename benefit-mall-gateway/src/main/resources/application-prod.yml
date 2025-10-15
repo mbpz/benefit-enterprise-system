@@ -64,6 +64,7 @@ dubbo:
     address: nacos://${NACOS_HOST:localhost}:${NACOS_PORT:8848}
     username: ${NACOS_USERNAME:nacos}
     password: ${NACOS_PASSWORD:nacos}
+    check: false
   protocol:
     name: dubbo
     port: ${DUBBO_PORT:20883}
@@ -72,3 +73,4 @@ dubbo:
     retries: ${DUBBO_RETRIES:0}
     version: ${DUBBO_VERSION:1.0.0}
     group: ${DUBBO_GROUP:DEFAULT_GROUP}
+    check: false
