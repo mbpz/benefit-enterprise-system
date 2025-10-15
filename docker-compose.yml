@@ -318,8 +318,10 @@ services:
       context: ./benefit-mall-gateway
       dockerfile: Dockerfile
     container_name: benefit-mall-gateway
-    ports:
-      - "20086:8080"  # 网关外部访问端口
+    # ports:
+    #   - "20086:8080"  # 网关外部访问端口
+    expose:
+      - "8080"        # 仅在app-network内部暴露网关端口
     environment:
       - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
       - MYSQL_HOST=mysql      # 数据库连接
@@ -361,8 +363,10 @@ services:
       context: ./benefit-backend
       dockerfile: Dockerfile
     container_name: benefit-backend
-    ports:
-      - "20085:8080"  # 管理端后端外部访问端口
+    # ports:
+    #   - "20085:8080"  # 管理端后端外部访问端口
+    expose:
+      - "8080"        # 仅在app-network内部暴露网关端口
     environment:
       - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
       - MYSQL_HOST=mysql      # 数据库连接
@@ -422,9 +426,9 @@ services:
     container_name: benefit-frontend
     ports:
       - "20081:80"  # 用户端前端外部访问端口: 20081
-    environment:
+    # environment:
       # 注意：此处VITE_API_URL指向app-network内的benefit-mall-gateway容器
-      - VITE_API_URL=http://benefit-mall-gateway:20086/api  # API基础URL(指向网关容器)
+      # - VITE_API_URL=http://benefit-mall-gateway:20086/api  # API基础URL(指向网关容器)
     networks:
       - app-network
     depends_on:
@@ -442,9 +446,9 @@ services:
     container_name: benefit-admin
     ports:
       - "20080:80"  # 管理端前端外部访问端口: 20080（供浏览器打开web页面）
-    environment:
+    # environment:
       # 注意：此处VITE_API_URL指向app-network内的benefit-backend容器名，以便容器内通信
-      - VITE_API_URL=http://benefit-backend:20085/api  # API基础URL(指向后端服务容器)
+      # - VITE_API_URL=http://benefit-backend:20085/api  # API基础URL(指向后端服务容器)
     networks:
       - app-network
     depends_on:
