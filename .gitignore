@@ -1,7 +1,8 @@
 benefit-frontend/node_modules
 benefit-admin/node_modules
+benefit-frontend/dist
+benefit-admin/dist
 benefit-admin/package-lock.json
-benefit-frontend/package-lock.json
 benefit-frontend/package-lock.json
 benefit-backend/logs
 *.log
