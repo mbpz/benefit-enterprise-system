@@ -340,15 +340,15 @@ services:
       nacos:
         condition: service_healthy   # 等待Nacos健康
       benefit-user-service:
-        condition: service_started   # 等待用户服务启动
+        condition: service_healthy   # 等待用户服务启动
       benefit-product-service:
-        condition: service_started   # 等待商品服务启动
+        condition: service_healthy   # 等待商品服务启动
       benefit-order-service:
-        condition: service_started   # 等待订单服务启动
+        condition: service_healthy   # 等待订单服务启动
       benefit-project-service:
-        condition: service_started   # 等待项目服务启动
+        condition: service_healthy   # 等待项目服务启动
       benefit-wechat-service:
-        condition: service_started   # 等待微信服务启动
+        condition: service_healthy   # 等待微信服务启动
 
   # ===========================================
   # 管理端后端服务
@@ -400,15 +400,15 @@ services:
       nacos:
         condition: service_healthy   # 等待Nacos健康
       benefit-user-service:
-        condition: service_started   # 等待用户服务启动
+        condition: service_healthy   # 等待用户服务启动
       benefit-product-service:
-        condition: service_started   # 等待商品服务启动
+        condition: service_healthy   # 等待商品服务启动
       benefit-order-service:
-        condition: service_started   # 等待订单服务启动
+        condition: service_healthy   # 等待订单服务启动
       benefit-project-service:
-        condition: service_started   # 等待项目服务启动
+        condition: service_healthy   # 等待项目服务启动
       benefit-wechat-service:
-        condition: service_started   # 等待微信服务启动
+        condition: service_healthy   # 等待微信服务启动
 
   # ===========================================
   # 前端服务
