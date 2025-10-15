@@ -2,7 +2,7 @@ server:
   port: 8086
   address: 0.0.0.0
   servlet:
-    context-path: /api
+    context-path: /
 
 spring:
   application:
