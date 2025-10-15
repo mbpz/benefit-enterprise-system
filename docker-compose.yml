@@ -465,7 +465,7 @@ services:
       dockerfile: Dockerfile
     container_name: benefit-frontend
     ports:
-      - "20081:80"  # 用户端前端外部访问端口: 20081
+      - "20081:20081"  # 用户端前端外部访问端口: 20081
     # environment:
       # 注意：此处VITE_API_URL指向app-network内的benefit-mall-gateway容器
       # - VITE_API_URL=http://benefit-mall-gateway:20086/api  # API基础URL(指向网关容器)
@@ -485,7 +485,7 @@ services:
       dockerfile: Dockerfile
     container_name: benefit-admin
     ports:
-      - "20080:80"  # 管理端前端外部访问端口: 20080（供浏览器打开web页面）
+      - "20080:20080"  # 管理端前端外部访问端口: 20080（供浏览器打开web页面）
     # environment:
       # 注意：此处VITE_API_URL指向app-network内的benefit-backend容器名，以便容器内通信
       # - VITE_API_URL=http://benefit-backend:20085/api  # API基础URL(指向后端服务容器)
