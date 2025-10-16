@@ -129,7 +129,7 @@ services:
     container_name: benefit-user-service
     # 不暴露外部端口，仅内部服务
     expose:
-      - "8080"        # 仅在app-network内部暴露网关端口
+      - "8081"        # 仅在app-network内部暴露网关端口
     environment:
       - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
       - MYSQL_HOST=${MYSQL_HOST}      # 数据库连接
@@ -152,6 +152,12 @@ services:
       - DUBBO_PROTOCOL_PORT=20881
     networks:
       - app-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
     depends_on:
       mysql:
         condition: service_healthy
@@ -172,7 +178,7 @@ services:
     container_name: benefit-product-service
     # 不暴露外部端口，仅内部服务
     expose:
-      - "8080"        # 仅在app-network内部暴露网关端口
+      - "8082"        # 仅在app-network内部暴露网关端口
     environment:
       - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
       - MYSQL_HOST=${MYSQL_HOST}      # 数据库连接
@@ -195,6 +201,12 @@ services:
       - DUBBO_PROTOCOL_PORT=20882
     networks:
       - app-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8082/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
     depends_on:
       mysql:
         condition: service_healthy
@@ -216,7 +228,7 @@ services:
     container_name: benefit-order-service
     # 不暴露外部端口，仅内部服务
     expose:
-      - "8080"        # 仅在app-network内部暴露网关端口
+      - "8083"        # 仅在app-network内部暴露网关端口
     environment:
       - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
       - MYSQL_HOST=${MYSQL_HOST}      # 数据库连接
@@ -239,6 +251,12 @@ services:
       - DUBBO_PROTOCOL_PORT=20883
     networks:
       - app-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8083/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
     depends_on:
       mysql:
         condition: service_healthy
@@ -261,7 +279,7 @@ services:
     container_name: benefit-project-service
     # 不暴露外部端口，仅内部服务
     expose:
-      - "8080"        # 仅在app-network内部暴露网关端口
+      - "8084"        # 仅在app-network内部暴露网关端口
     environment:
       - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
       - MYSQL_HOST=${MYSQL_HOST}      # 数据库连接
@@ -284,6 +302,12 @@ services:
       - DUBBO_PROTOCOL_PORT=20884
     networks:
       - app-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8084/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
     depends_on:
       mysql:
         condition: service_healthy
@@ -304,7 +328,7 @@ services:
     container_name: benefit-wechat-service
     # 不暴露外部端口，仅内部服务
     expose:
-      - "8080"        # 仅在app-network内部暴露网关端口
+      - "8085"        # 仅在app-network内部暴露网关端口
     environment:
       - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
       - MYSQL_HOST=${MYSQL_HOST}      # 数据库连接
@@ -332,6 +356,12 @@ services:
       - WECHAT_MCH_KEY=${WECHAT_MCH_KEY}      # 微信商户密钥
     networks:
       - app-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8085/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
     depends_on:
       mysql:
         condition: service_healthy
@@ -372,6 +402,12 @@ services:
       - NACOS_PASSWORD=nacos # 注册中心密码
     networks:
       - app-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
     depends_on:
       mysql:
         condition: service_healthy   # 等待MySQL健康
@@ -406,7 +442,7 @@ services:
     # ports:
     #   - "20085:8080"  # 管理端后端外部访问端口
     expose:
-      - "8080"        # 仅在app-network内部暴露网关端口
+      - "8086"        # 仅在app-network内部暴露网关端口
     environment:
       - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
       - MYSQL_HOST=mysql      # 数据库连接
@@ -432,6 +468,12 @@ services:
       - WECHAT_PAY_NOTIFY_URL=http://localhost:8086/api/wechat/pay/notify  # 微信支付回调URL
     networks:
       - app-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8086/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
     depends_on:
       mysql:
         condition: service_healthy   # 等待MySQL健康
