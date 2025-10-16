@@ -466,6 +466,10 @@ services:
       - WECHAT_MCH_ID=your_mch_id        # 微信商户号
       - WECHAT_PAY_KEY=your_pay_key      # 微信支付密钥
       - WECHAT_PAY_NOTIFY_URL=http://localhost:8086/api/wechat/pay/notify  # 微信支付回调URL
+      # 日志控制开关
+      - LOG_CONSOLE_ENABLED=true         # 是否启用控制台日志输出
+      - LOG_LEVEL_ROOT=INFO              # 根日志级别
+      - LOG_LEVEL_APP=INFO               # 应用日志级别
     networks:
       - app-network
     healthcheck:

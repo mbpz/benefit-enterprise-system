@@ -110,6 +110,8 @@
     <!-- 生产环境配置 -->
     <springProfile name="prod">
         <logger name="com.company.benefit" level="INFO" additivity="false">
+            <!-- 🔧 添加控制台输出用于调试 -->
+            <appender-ref ref="CONSOLE"/>
             <appender-ref ref="ASYNC_FILE"/>
             <appender-ref ref="ASYNC_ERROR"/>
             <appender-ref ref="JSON_FILE"/>
@@ -120,6 +122,8 @@
         <logger name="org.springframework.security" level="WARN"/>
         
         <root level="WARN">
+            <!-- 🔧 添加控制台输出用于调试 -->
+            <appender-ref ref="CONSOLE"/>
             <appender-ref ref="ASYNC_FILE"/>
             <appender-ref ref="ASYNC_ERROR"/>
             <appender-ref ref="JSON_FILE"/>
