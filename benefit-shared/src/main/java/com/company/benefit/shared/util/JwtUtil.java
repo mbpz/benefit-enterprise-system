@@ -131,6 +131,21 @@ public class JwtUtil {
      */
     private SecretKey getSigningKey() {
         byte[] keyBytes = secret.getBytes();
+        // 确保密钥长度至少为512位(64字节)以满足HS512要求
+        if (keyBytes.length < 64) {
+            // 如果密钥不够长，使用SHA-256哈希扩展
+            try {
+                java.security.MessageDigest sha256 = java.security.MessageDigest.getInstance("SHA-256");
+                byte[] hash = sha256.digest(keyBytes);
+                // 重复哈希直到达到64字节
+                byte[] extendedKey = new byte[64];
+                System.arraycopy(hash, 0, extendedKey, 0, 32);
+                System.arraycopy(hash, 0, extendedKey, 32, 32);
+                return Keys.hmacShaKeyFor(extendedKey);
+            } catch (Exception e) {
+                throw new RuntimeException("Failed to generate signing key", e);
+            }
+        }
         return Keys.hmacShaKeyFor(keyBytes);
     }
 }

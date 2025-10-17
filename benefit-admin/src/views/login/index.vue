@@ -50,6 +50,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useUserStore } from '@/store/user'
 import axios from '@/utils/axios'
+import CryptoUtil from '@/utils/crypto'
 
 // 表单状态
 const loginFormRef = ref(null)
@@ -84,10 +85,15 @@ const handleLogin = async () => {
   
   isLoading.value = true
   try {
+    // 加密密码
+    const encryptedPassword = CryptoUtil.encryptPassword(loginForm.password)
+    console.log('原始密码已加密')
+    
     // 调用登录API
     const res = await axios.post('/api/auth/admin/login', {
       username: loginForm.username,
-      password: loginForm.password
+      password: encryptedPassword,
+      encrypted: true // 标识密码已加密
     })
     
     // 保存token和用户信息
@@ -97,6 +103,7 @@ const handleLogin = async () => {
     ElMessage.success('登录成功！')
     router.push('/dashboard')
   } catch (error) {
+    console.error('登录失败:', error)
     ElMessage.error('登录失败：' + (error.message || '用户名或密码错误'))
   } finally {
     isLoading.value = false

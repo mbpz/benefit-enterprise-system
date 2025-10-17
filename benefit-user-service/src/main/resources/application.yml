@@ -25,7 +25,7 @@ mybatis-plus:
       id-type: auto
 
 jwt:
-  secret: benefit-user-service-secret-key-256-bits-long-enough-for-jwt-hmac-sha-algorithm
+  secret: benefit-user-service-secret-key-512-bits-long-enough-for-jwt-hmac-sha512-algorithm-very-secure-key
   expiration: 86400
 
 logging:

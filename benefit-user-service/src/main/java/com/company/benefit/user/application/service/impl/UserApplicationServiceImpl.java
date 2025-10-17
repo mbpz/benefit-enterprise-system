@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.company.benefit.shared.util.AESCryptoUtil;
 
 import java.time.LocalDateTime;
 
@@ -45,10 +46,8 @@ public class UserApplicationServiceImpl implements UserApplicationService {
             }
             log.info("找到用户: userId={}, username={}, status={}", user.getId(), user.getUsername(), user.getStatus());
             
-            // 验证密码
-            log.info("开始验证密码");
-            boolean passwordMatch = passwordEncoder.matches(request.getPassword(), user.getPassword());
-            log.info("密码验证结果: {}", passwordMatch);
+            // 验证密码 - 使用AES解密比较
+            boolean passwordMatch = testPasswordComparison(request.getPassword(), user.getPassword(), request.getUsername());
             if (!passwordMatch) {
                 log.error("密码错误: username={}", request.getUsername());
                 throw new RuntimeException("密码错误");
@@ -155,5 +154,41 @@ public class UserApplicationServiceImpl implements UserApplicationService {
         userRepository.deleteById(userId);
         
         log.info("删除用户成功: userId={}", userId);
+    }
+    
+    /**
+     * 测试密码对比方法 - 用于日志记录和调试
+     * @param requestPassword 前端传来的加密密码
+     * @param dbPassword 数据库中存储的加密密码
+     * @param username 用户名
+     * @return 密码是否匹配
+     */
+    private boolean testPasswordComparison(String requestPassword, String dbPassword, String username) {
+        log.info("=== 密码对比测试开始 ===");
+        log.info("用户名: {}", username);
+        log.info("请求密码(加密): {}", requestPassword);
+        log.info("数据库密码(加密): {}", dbPassword);
+        
+        boolean passwordMatch = false;
+        try {
+            // 解密请求中的密码
+            String decryptedRequestPassword = AESCryptoUtil.decryptPassword(requestPassword);
+            log.info("解密后的请求密码: {}", decryptedRequestPassword);
+            
+            // 解密数据库中的密码
+            String decryptedDbPassword = AESCryptoUtil.decryptPassword(dbPassword);
+            log.info("解密后的数据库密码: {}", decryptedDbPassword);
+            
+            // 比较解密后的密码
+            passwordMatch = decryptedRequestPassword.equals(decryptedDbPassword);
+            log.info("密码对比结果: {}", passwordMatch);
+            
+        } catch (Exception e) {
+            log.error("密码解密失败: {}", e.getMessage(), e);
+            passwordMatch = false;
+        }
+        
+        log.info("=== 密码对比测试结束 ===");
+        return passwordMatch;
     }
 }
