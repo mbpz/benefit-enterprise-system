@@ -17,3 +17,13 @@ benefit-shared/target
 benefit-user-service/target
 benefit-wechat-service/target
 benefit-mall-gateway/target
+benefit-admin/dist
+benefit-backend/target
+benefit-frontend/dist
+benefit-mall-gateway/target
+benefit-order-service/target
+benefit-product-service/target
+benefit-project-service/target
+benefit-shared/target
+benefit-user-service/target
+benefit-wechat-service/target
