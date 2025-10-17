@@ -53,7 +53,7 @@ services:
       - "20083:3306"  # MySQL外部访问端口: 20083（用于主机/外部访问）
     volumes:
       - mysql_data:/var/lib/mysql  # 数据持久化
-      - ./benefit-backend/sql:/docker-entrypoint-initdb.d  # 初始化SQL脚本
+      - ./benefit-backend/sql:/docker-entrypoint-initdb.d  # 会把 benefit-backend/sql 目录下所有 .sql 脚本在 MySQL 容器初始化时依次执行
       - ./mysql/my.cnf:/etc/mysql/conf.d/my.cnf:ro  # MySQL配置文件
     command: >
       --default-authentication-plugin=mysql_native_password

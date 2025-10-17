@@ -14,6 +14,6 @@ CREATE TABLE `admin_user` (
 
 -- 插入默认管理员（密码需BCrypt加密）
 INSERT INTO `admin_user` (`username`, `password`, `real_name`, `role`, `status`) VALUES 
-('admin', '$2a$10$vQsYyVvZ6xLz9XkKgGdPcOjWqU5uMfRbT3mJtE9h6pI5iH2N6e7oO', '系统管理员', 'ADMIN', 1);
+('admin', 'v0JzE9bgIpIoLQVyz/W5FQ==', '系统管理员', 'ADMIN', 1);
 
 -- 注意：索引已在表创建时定义，无需重复添加
