@@ -38,5 +38,15 @@ EXPOSE 8083
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
   CMD curl -f http://localhost:8083/actuator/health || exit 1
 
-# 启动命令
-ENTRYPOINT ["java", "-jar", "app.jar"]
+# 复制JVM优化配置
+COPY jvm-optimization.conf /app/jvm-optimization.conf
+
+# 设置JVM环境变量
+ENV ORDER_XMS=256m
+ENV ORDER_XMX=512m
+ENV ORDER_XMN=128m
+ENV JVM_METASPACE=128m
+ENV JVM_MAX_METASPACE=256m
+
+# 启动命令 - 使用优化的JVM参数
+ENTRYPOINT ["sh", "-c", "java -Xms${ORDER_XMS} -Xmx${ORDER_XMX} -Xmn${ORDER_XMN} -XX:MetaspaceSize=${JVM_METASPACE} -XX:MaxMetaspaceSize=${JVM_MAX_METASPACE} -XX:+UseG1GC -XX:MaxGCPauseMillis=200 -XX:G1HeapRegionSize=16m -XX:+UseStringDeduplication -XX:+UseCompressedOops -XX:+UseCompressedClassPointers -XX:+TieredCompilation -XX:TieredStopAtLevel=1 -XX:+UseLargePages -XX:+AggressiveOpts -XX:+UseFastAccessorMethods -XX:+PrintGCDetails -XX:+PrintGCTimeStamps -XX:+PrintGCApplicationStoppedTime -Xloggc:/app/logs/gc.log -XX:+UnlockExperimentalVMOptions -XX:+UseCGroupMemoryLimitForHeap -XX:MaxRAMFraction=2 -jar app.jar"]

@@ -46,12 +46,23 @@ services:
       MYSQL_DATABASE: benefit_system
       MYSQL_USER: benefit_user
       MYSQL_PASSWORD: benefit_pass
+      # 字符集环境变量
+      MYSQL_CHARSET: utf8mb4
+      MYSQL_COLLATION: utf8mb4_unicode_ci
     ports:
       - "20083:3306"  # MySQL外部访问端口: 20083（用于主机/外部访问）
     volumes:
       - mysql_data:/var/lib/mysql  # 数据持久化
       - ./benefit-backend/sql:/docker-entrypoint-initdb.d  # 初始化SQL脚本
-    command: --default-authentication-plugin=mysql_native_password
+      - ./mysql/my.cnf:/etc/mysql/conf.d/my.cnf:ro  # MySQL配置文件
+    command: >
+      --default-authentication-plugin=mysql_native_password
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+      --init-connect='SET NAMES utf8mb4'
+      --skip-character-set-client-handshake
+      --explicit_defaults_for_timestamp=true
+      --sql_mode=STRICT_TRANS_TABLES,NO_ZERO_DATE,NO_ZERO_IN_DATE,ERROR_FOR_DIVISION_BY_ZERO
     networks:
       - app-network  # 3306端口在app-network网络内可供其它容器访问
     healthcheck:
@@ -130,6 +141,12 @@ services:
     # 不暴露外部端口，仅内部服务
     expose:
       - "8081"        # 仅在app-network内部暴露网关端口
+    deploy:
+      resources:
+        limits:
+          memory: 800M
+        reservations:
+          memory: 400M
     environment:
       - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
       - MYSQL_HOST=${MYSQL_HOST}      # 数据库连接
@@ -179,6 +196,12 @@ services:
     # 不暴露外部端口，仅内部服务
     expose:
       - "8082"        # 仅在app-network内部暴露网关端口
+    deploy:
+      resources:
+        limits:
+          memory: 600M
+        reservations:
+          memory: 300M
     environment:
       - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
       - MYSQL_HOST=${MYSQL_HOST}      # 数据库连接
@@ -229,6 +252,12 @@ services:
     # 不暴露外部端口，仅内部服务
     expose:
       - "8083"        # 仅在app-network内部暴露网关端口
+    deploy:
+      resources:
+        limits:
+          memory: 600M
+        reservations:
+          memory: 300M
     environment:
       - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
       - MYSQL_HOST=${MYSQL_HOST}      # 数据库连接
@@ -280,6 +309,12 @@ services:
     # 不暴露外部端口，仅内部服务
     expose:
       - "8084"        # 仅在app-network内部暴露网关端口
+    deploy:
+      resources:
+        limits:
+          memory: 600M
+        reservations:
+          memory: 300M
     environment:
       - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
       - MYSQL_HOST=${MYSQL_HOST}      # 数据库连接
@@ -329,6 +364,12 @@ services:
     # 不暴露外部端口，仅内部服务
     expose:
       - "8085"        # 仅在app-network内部暴露网关端口
+    deploy:
+      resources:
+        limits:
+          memory: 800M
+        reservations:
+          memory: 400M
     environment:
       - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
       - MYSQL_HOST=${MYSQL_HOST}      # 数据库连接
@@ -384,6 +425,12 @@ services:
     #   - "20086:8080"  # 网关外部访问端口
     expose:
       - "8080"        # 仅在app-network内部暴露网关端口
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 512M
     environment:
       - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
       - MYSQL_HOST=mysql      # 数据库连接
@@ -443,6 +490,12 @@ services:
     #   - "20085:8080"  # 管理端后端外部访问端口
     expose:
       - "8086"        # 仅在app-network内部暴露网关端口
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 512M
     environment:
       - SPRING_PROFILES_ACTIVE=prod  # 生产环境配置
       - MYSQL_HOST=mysql      # 数据库连接
@@ -470,6 +523,12 @@ services:
       - LOG_CONSOLE_ENABLED=true         # 是否启用控制台日志输出
       - LOG_LEVEL_ROOT=INFO              # 根日志级别
       - LOG_LEVEL_APP=INFO               # 应用日志级别
+      # JVM优化参数
+      - BACKEND_XMS=384m                 # 初始堆内存
+      - BACKEND_XMX=768m                 # 最大堆内存
+      - BACKEND_XMN=192m                 # 新生代内存
+      - JVM_METASPACE=128m               # 元空间大小
+      - JVM_MAX_METASPACE=256m           # 最大元空间
     networks:
       - app-network
     healthcheck:

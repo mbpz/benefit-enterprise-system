@@ -94,6 +94,11 @@
       <groupId>ch.qos.logback</groupId>
       <artifactId>logback-core</artifactId>
     </dependency>
+    <!-- Log4j到SLF4J桥接，解决Dubbo的Log4j警告 -->
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>log4j-over-slf4j</artifactId>
+    </dependency>
     <!-- 日志增强 -->
     <dependency>
       <groupId>net.logstash.logback</groupId>
