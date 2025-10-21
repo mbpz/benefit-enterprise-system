@@ -43,9 +43,9 @@ public class UploadController {
                 return ApiResponse.error("只支持JPG/PNG格式的图片");
             }
 
-            // 验证文件大小 (2MB)
-            if (file.getSize() > 2 * 1024 * 1024) {
-                return ApiResponse.error("文件大小不能超过2MB");
+            // 验证文件大小 (20MB)
+            if (file.getSize() > 20 * 1024 * 1024) {
+                return ApiResponse.error("文件大小不能超过20MB");
             }
 
             // 转换为Base64

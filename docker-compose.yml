@@ -222,6 +222,9 @@ services:
       - DUBBO_REGISTRY_ADDRESS=nacos://${NACOS_HOST}:${NACOS_PORT}
       - DUBBO_PROTOCOL_NAME=dubbo
       - DUBBO_PROTOCOL_PORT=20882
+    volumes:
+      # 将上传目录挂载到数据卷，供nginx容器访问
+      - benefit-product-service-uploads:/app/uploads
     networks:
       - app-network
     healthcheck:
@@ -594,6 +597,9 @@ services:
     # environment:
       # 注意：此处VITE_API_URL指向app-network内的benefit-backend容器名，以便容器内通信
       # - VITE_API_URL=http://benefit-backend:20085/api  # API基础URL(指向后端服务容器)
+    volumes:
+      # 挂载产品服务的上传目录到nginx容器，用于直接服务静态文件
+      - benefit-product-service-uploads:/usr/share/nginx/html/upload:ro
     networks:
       - app-network
     depends_on:
@@ -607,3 +613,4 @@ volumes:
   mysql_data:    # MySQL数据持久化
   redis_data:    # Redis数据持久化  
   nacos_data:    # Nacos配置数据持久化
+  benefit-product-service-uploads:  # 产品服务上传文件数据卷

@@ -222,11 +222,17 @@ docker-compose build
 # 启动所有服务
 docker-compose up -d
 
+# build
+docker-compose up --build
+
 # 查看服务状态
 docker-compose ps
 
 # 查看日志
 docker-compose logs -f
+# 单独重新构建部分应用
+docker-compose up --build --force-recreate -d benefit-product-service
+
 ```
 
 ### 生产环境部署

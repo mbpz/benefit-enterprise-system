@@ -44,9 +44,9 @@ public class FileUploadDubboServiceImpl implements FileUploadDubboService {
                 throw new RuntimeException("不支持的文件类型: " + request.getFileType());
             }
 
-            // 验证文件大小 (2MB限制)
-            if (request.getFileSize() > 2 * 1024 * 1024) {
-                throw new RuntimeException("文件大小不能超过2MB");
+            // 验证文件大小 (20MB限制)
+            if (request.getFileSize() > 20 * 1024 * 1024) {
+                throw new RuntimeException("文件大小不能超过20MB");
             }
 
             // 创建上传目录
